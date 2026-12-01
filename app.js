@@ -357,8 +357,8 @@
       });
     }
 
-    // Object region filter (queries live cards so dynamic hydration works seamlessly)
-    const filterWrap = document.getElementById('objectFilters');
+    // Offers region filter
+    const filterWrap = document.getElementById('offerFilters');
     if (filterWrap) {
       const buttons = Array.from(filterWrap.querySelectorAll('.filter-tab'));
       buttons.forEach((btn) => {
@@ -370,13 +370,111 @@
             b.setAttribute('aria-selected', String(active));
           });
 
-          const cards = Array.from(document.querySelectorAll('#objectsGrid .object-card'));
+          const cards = Array.from(document.querySelectorAll('#offersGrid .offer-card'));
           cards.forEach((card) => {
-            const match = region === 'all' || card.dataset.region === region;
+            const cardReg = card.dataset.region || 'all';
+            const match = region === 'all' || cardReg === region;
             card.classList.toggle('is-hidden', !match);
           });
         });
       });
+    }
+
+    // Fullscreen Lightbox for «Актуальные предложения»
+    const lightbox = document.getElementById('offerLightbox');
+    const lbImg = document.getElementById('lightboxImg');
+    const lbCounter = document.getElementById('lightboxCounter');
+    const lbTitle = document.getElementById('lightboxTitle');
+    const lbSub = document.getElementById('lightboxSub');
+    const lbTg = document.getElementById('lightboxTgBtn');
+    const lbWa = document.getElementById('lightboxWaBtn');
+    const lbClose = document.getElementById('lightboxClose');
+    const lbPrev = document.getElementById('lightboxPrev');
+    const lbNext = document.getElementById('lightboxNext');
+    const offersGridEl = document.getElementById('offersGrid');
+
+    let lbCards = [];
+    let lbIndex = 0;
+
+    function renderLightboxSlide(index) {
+      if (!lbCards.length) return;
+      lbIndex = (index + lbCards.length) % lbCards.length;
+      const card = lbCards[lbIndex];
+      const img = card.querySelector('img');
+      const title = card.querySelector('.offer-card__title')?.textContent?.trim() || 'Актуальное предложение';
+      const sub = card.querySelector('.offer-card__sub')?.textContent?.trim() || '';
+
+      if (lbImg && img) {
+        lbImg.src = img.getAttribute('src') || '';
+        lbImg.alt = title;
+      }
+      if (lbCounter) lbCounter.textContent = `${lbIndex + 1} / ${lbCards.length}`;
+      if (lbTitle) lbTitle.textContent = title;
+      if (lbSub) lbSub.textContent = sub;
+
+      const msg = `Здравствуйте, Евгения! Интересует предложение: «${title}». Расскажите, пожалуйста, подробнее.`;
+      if (lbTg) lbTg.href = buildTelegramLink(msg);
+      if (lbWa) lbWa.href = buildWhatsappLink(msg);
+    }
+
+    function openLightbox(clickedCard) {
+      if (!lightbox || !offersGridEl) return;
+      lbCards = Array.from(offersGridEl.querySelectorAll('.offer-card:not(.is-hidden)'));
+      const idx = lbCards.indexOf(clickedCard);
+      if (idx === -1) return;
+      renderLightboxSlide(idx);
+      lightbox.classList.add('is-open');
+      lightbox.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      lbClose?.focus();
+    }
+
+    function closeLightbox() {
+      if (!lightbox) return;
+      lightbox.classList.remove('is-open');
+      lightbox.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+    }
+
+    if (offersGridEl && lightbox) {
+      offersGridEl.addEventListener('click', (e) => {
+        const card = e.target.closest('.offer-card');
+        if (card) openLightbox(card);
+      });
+
+      lbClose?.addEventListener('click', closeLightbox);
+      lbPrev?.addEventListener('click', () => renderLightboxSlide(lbIndex - 1));
+      lbNext?.addEventListener('click', () => renderLightboxSlide(lbIndex + 1));
+
+      lightbox.addEventListener('click', (e) => {
+        if (e.target === lightbox || e.target.id === 'lightboxStage') closeLightbox();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (!lightbox.classList.contains('is-open')) return;
+        if (e.key === 'Escape') closeLightbox();
+        if (e.key === 'ArrowLeft') renderLightboxSlide(lbIndex - 1);
+        if (e.key === 'ArrowRight') renderLightboxSlide(lbIndex + 1);
+      });
+
+      let touchStartX = 0;
+      lightbox.addEventListener(
+        'touchstart',
+        (e) => {
+          touchStartX = e.changedTouches[0]?.clientX || 0;
+        },
+        { passive: true }
+      );
+      lightbox.addEventListener(
+        'touchend',
+        (e) => {
+          const dx = (e.changedTouches[0]?.clientX || 0) - touchStartX;
+          if (Math.abs(dx) > 45) {
+            renderLightboxSlide(dx > 0 ? lbIndex - 1 : lbIndex + 1);
+          }
+        },
+        { passive: true }
+      );
     }
 
     // Mobile drawer
@@ -747,61 +845,51 @@
         });
       }
 
-      if (Array.isArray(data.objects) && data.objects.length > 0) {
-        const grid = document.getElementById('objectsGrid');
+      const offersTitleEl = document.getElementById('offersTitle');
+      if (offersTitleEl && p?.offersTitle) offersTitleEl.textContent = p.offersTitle;
+      const offersDescEl = document.getElementById('offersDesc');
+      if (offersDescEl && p?.offersDesc) offersDescEl.textContent = p.offersDesc;
+
+      if (Array.isArray(data.offers) && data.offers.length > 0) {
+        const grid = document.getElementById('offersGrid');
         if (grid) {
-          const activeFilterBtn = document.querySelector('#objectFilters .filter-tab.is-active');
+          const activeFilterBtn = document.querySelector('#offerFilters .filter-tab.is-active');
           const activeRegion = activeFilterBtn?.dataset.filter || 'all';
 
-          grid.innerHTML = data.objects
-            .map((obj) => {
-              const hiddenClass = activeRegion !== 'all' && obj.region !== activeRegion ? ' is-hidden' : '';
-              const mediaClass = obj.isFloorplan ? 'object-card__media object-card__media--plan' : 'object-card__media';
-              const waHref = buildWhatsappLink(
-                obj.inquiryText || `Здравствуйте! Интересует объект: ${obj.specs} (${obj.address}).`
-              );
-              const badgeHtml = obj.badge ? `<span class="object-card__badge">${escapeHtml(obj.badge)}</span>` : '';
-              const linkHtml = obj.listingUrl
-                ? `
-                  <a href="${escapeHtml(obj.listingUrl)}" target="_blank" rel="noopener noreferrer" class="object-link">
-                    ${escapeHtml(obj.listingLabel || 'Смотреть объявление')}
-                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 11 11 5M6 5h5v5" /></svg>
-                  </a>
-                `
-                : '<span></span>';
+          grid.innerHTML = data.offers
+            .map((offer, idx) => {
+              const region = offer.region || 'all';
+              const hiddenClass = activeRegion !== 'all' && region !== activeRegion ? ' is-hidden' : '';
+              const titleHtml = offer.title
+                ? `<span class="offer-card__title">${escapeHtml(offer.title)}</span>`
+                : '';
+              const subHtml = offer.subtitle
+                ? `<span class="offer-card__sub">${escapeHtml(offer.subtitle)}</span>`
+                : '';
+              const captionHtml =
+                titleHtml || subHtml
+                  ? `<span class="offer-card__caption">${titleHtml}${subHtml}</span>`
+                  : '';
 
               return `
-                <article class="object-card${hiddenClass}" data-region="${escapeHtml(obj.region || 'spb')}">
-                  <div class="${mediaClass}">
+                <button type="button" class="offer-card${hiddenClass}" data-region="${escapeHtml(region)}" data-offer-index="${idx}">
+                  <span class="offer-card__poster">
                     <img
-                      src="${escapeHtml(obj.image || 'assets/obj-belgradskaya.jpg')}"
-                      alt="${escapeHtml(obj.specs || 'Объект недвижимости')}"
+                      src="${escapeHtml(offer.image)}"
+                      alt="${escapeHtml(offer.title || 'Актуальное предложение')}"
                       loading="lazy"
-                      width="640"
-                      height="400"
+                      width="480"
+                      height="720"
                     />
-                    ${badgeHtml}
-                  </div>
-                  <div class="object-card__body">
-                    <div class="object-card__price-row">
-                      <span class="object-card__price tabular">${escapeHtml(obj.price || '')}</span>
-                      <span class="object-card__ppm tabular">${escapeHtml(obj.ppm || '')}</span>
-                    </div>
-                    <h3 class="object-card__specs tabular">${escapeHtml(obj.specs || '')}</h3>
-                    <p class="object-card__address">
-                      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                        <path d="M8 1.5a4.5 4.5 0 0 0-4.5 4.5c0 3.3 4.5 8.5 4.5 8.5s4.5-5.2 4.5-8.5A4.5 4.5 0 0 0 8 1.5Zm0 6.2a1.7 1.7 0 1 1 0-3.4 1.7 1.7 0 0 1 0 3.4Z" />
+                    <span class="offer-card__zoom" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="7" />
+                        <path d="m21 21-4.3-4.3M11 8v6M8 11h6" />
                       </svg>
-                      ${escapeHtml(obj.address || '')}
-                    </p>
-                    <div class="object-card__footer">
-                      ${linkHtml}
-                      <a href="${escapeHtml(waHref)}" target="_blank" rel="noopener noreferrer" class="btn btn--surface btn--sm">
-                        Уточнить детали
-                      </a>
-                    </div>
-                  </div>
-                </article>
+                    </span>
+                  </span>
+                  ${captionHtml}
+                </button>
               `;
             })
             .join('');

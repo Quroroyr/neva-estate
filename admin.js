@@ -14,7 +14,7 @@
   const saveAllBtn = document.getElementById('saveAllBtn');
   const logoutBtn = document.getElementById('logoutBtn');
   const servicesLedger = document.getElementById('servicesLedger');
-  const objectsGrid = document.getElementById('objectsGrid');
+  const offersGrid = document.getElementById('offersGrid');
   const processStepsList = document.getElementById('processStepsList');
   const reviewsGrid = document.getElementById('reviewsGrid');
 
@@ -164,56 +164,40 @@
       .join('');
   }
 
-  function renderObjects() {
-    const list = siteData.objects || [];
-    objectsGrid.innerHTML = list
+  function renderOffers() {
+    const list = siteData.offers || [];
+    if (!list.length) {
+      offersGrid.innerHTML =
+        '<p style="grid-column: 1 / -1; color: var(--pn-ink-secondary);">Пока нет картинок — нажмите «+ Загрузить картинки» или перетащите файлы прямо в эту область.</p>';
+      return;
+    }
+
+    offersGrid.innerHTML = list
       .map(
-        (obj, idx) => `
-      <article class="object-card" data-obj-idx="${idx}">
-        <div class="object-card__media${obj.isFloorplan ? ' object-card__media--plan' : ''}" data-obj-drop="${idx}">
-          <img src="${escapeHtml(obj.image || 'assets/obj-belgradskaya.jpg')}" alt="${escapeHtml(obj.specs || 'Квартира')}" />
-          <span class="object-card__badge is-editable" contenteditable="true" data-obj-field="badge">${escapeHtml(obj.badge || 'Домклик')}</span>
+        (offer, idx) => `
+      <article class="offer-card" data-offer-idx="${idx}" style="cursor: default;">
+        <div class="offer-card__poster" data-offer-drop="${idx}" style="cursor: default;">
+          <img src="${escapeHtml(offer.image)}" alt="${escapeHtml(offer.title || 'Предложение')}" />
 
           <div class="img-edit-controls">
             <label class="img-edit-btn">
-              Заменить фото
-              <input type="file" accept="image/jpeg,image/png,image/webp" data-obj-upload="${idx}" />
+              Заменить
+              <input type="file" accept="image/jpeg,image/png,image/webp" data-offer-upload="${idx}" />
             </label>
-            <button type="button" class="img-edit-btn ${obj.isFloorplan ? 'img-edit-btn--active' : 'img-edit-btn--light'}" data-obj-plan="${idx}" title="Не обрезать планировку">
-              Планировка
-            </button>
-            <button type="button" class="img-edit-btn img-edit-btn--light" data-obj-move="up" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''} title="Выше">↑</button>
-            <button type="button" class="img-edit-btn img-edit-btn--light" data-obj-move="down" data-idx="${idx}" ${idx === list.length - 1 ? 'disabled' : ''} title="Ниже">↓</button>
-            <button type="button" class="img-edit-btn" data-obj-del="${idx}" title="Удалить квартиру">✕</button>
+            <button type="button" class="img-edit-btn img-edit-btn--light" data-offer-move="prev" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''} title="Левее">←</button>
+            <button type="button" class="img-edit-btn img-edit-btn--light" data-offer-move="next" data-idx="${idx}" ${idx === list.length - 1 ? 'disabled' : ''} title="Правее">→</button>
+            <button type="button" class="img-edit-btn" data-offer-del="${idx}" title="Удалить">✕</button>
           </div>
         </div>
 
-        <div class="object-card__body">
-          <div class="object-card__price-row">
-            <span class="object-card__price tabular is-editable" contenteditable="true" data-obj-field="price">${escapeHtml(obj.price || '0 ₽')}</span>
-            <span class="object-card__ppm tabular is-editable" contenteditable="true" data-obj-field="ppm">${escapeHtml(obj.ppm || '₽/м²')}</span>
-          </div>
-          <h3 class="object-card__specs tabular is-editable" contenteditable="true" data-obj-field="specs">${escapeHtml(obj.specs || '')}</h3>
-          <p class="object-card__address">
-            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-              <path d="M8 1.5a4.5 4.5 0 0 0-4.5 4.5c0 3.3 4.5 8.5 4.5 8.5s4.5-5.2 4.5-8.5A4.5 4.5 0 0 0 8 1.5Zm0 6.2a1.7 1.7 0 1 1 0-3.4 1.7 1.7 0 0 1 0 3.4Z" />
-            </svg>
-            <span class="is-editable" contenteditable="true" data-obj-field="address" style="flex:1;">${escapeHtml(obj.address || '')}</span>
-          </p>
-
-          <div class="card-meta-bar">
-            <select class="mini-select" data-obj-input="region" aria-label="Регион">
-              <option value="spb" ${obj.region === 'spb' ? 'selected' : ''}>Санкт-Петербург</option>
-              <option value="lo" ${obj.region === 'lo' ? 'selected' : ''}>Ленобласть и Пушкин</option>
-            </select>
-            <input
-              class="mini-input"
-              type="url"
-              data-obj-input="listingUrl"
-              value="${escapeHtml(obj.listingUrl || '')}"
-              placeholder="Ссылка на Домклик или Авито"
-            />
-          </div>
+        <div class="offer-card__caption" style="gap: 6px;">
+          <div class="offer-card__title is-editable" contenteditable="true" data-offer-field="title">${escapeHtml(offer.title || '')}</div>
+          <div class="offer-card__sub is-editable" contenteditable="true" data-offer-field="subtitle">${escapeHtml(offer.subtitle || '')}</div>
+          <select class="mini-select" style="margin-top: 4px;" data-offer-region="${idx}" aria-label="Категория фильтра">
+            <option value="all" ${offer.region === 'all' ? 'selected' : ''}>Общее (во всех)</option>
+            <option value="spb" ${offer.region === 'spb' ? 'selected' : ''}>Санкт-Петербург</option>
+            <option value="lo" ${offer.region === 'lo' ? 'selected' : ''}>Ленобласть</option>
+          </select>
         </div>
       </article>
     `
@@ -300,27 +284,14 @@
       text: el.querySelector('[data-step-field="text"]')?.textContent.trim() || '',
     }));
 
-    // Objects
-    siteData.objects = Array.from(objectsGrid.querySelectorAll('[data-obj-idx]')).map((card, i) => {
-      const prev = siteData.objects[i] || { id: `obj-${Date.now()}-${i}` };
-      const getTxt = (f) => card.querySelector(`[data-obj-field="${f}"]`)?.textContent.trim() || '';
-      const region = card.querySelector('[data-obj-input="region"]')?.value || 'spb';
-      const listingUrl = card.querySelector('[data-obj-input="listingUrl"]')?.value.trim() || '';
-      const specs = getTxt('specs');
-      const address = getTxt('address');
-      const isAvito = listingUrl.includes('avito.ru');
-
+    // Offers
+    siteData.offers = Array.from(offersGrid.querySelectorAll('[data-offer-idx]')).map((card, i) => {
+      const prev = siteData.offers[i] || { id: `offer-${Date.now()}-${i}` };
       return {
         ...prev,
-        badge: getTxt('badge'),
-        price: getTxt('price'),
-        ppm: getTxt('ppm'),
-        specs,
-        address,
-        region,
-        listingUrl,
-        listingLabel: isAvito ? 'Смотреть на Авито' : 'Смотреть на Домклик',
-        inquiryText: `Здравствуйте! Интересует объект: ${specs} (${address}).`,
+        title: card.querySelector('[data-offer-field="title"]')?.textContent.trim() || '',
+        subtitle: card.querySelector('[data-offer-field="subtitle"]')?.textContent.trim() || '',
+        region: card.querySelector('[data-offer-region]')?.value || 'all',
       };
     });
 
@@ -444,100 +415,124 @@
       handlePortraitFile(e.dataTransfer?.files?.[0]);
     });
 
-    // Add new object
-    document.getElementById('addObjectBtn').addEventListener('click', () => {
-      syncAllFromPage();
-      siteData.objects.unshift({
-        id: `obj-${Date.now()}`,
-        price: '12 500 000 ₽',
-        ppm: '220 000 ₽/м²',
-        specs: '2-комн. квартира · 56,8 м² · 7/14 эт.',
-        address: 'Санкт-Петербург, укажите адрес',
-        region: 'spb',
-        badge: 'Домклик',
-        image: 'assets/obj-belgradskaya.jpg',
-        isFloorplan: false,
-        listingUrl: '',
-        listingLabel: 'Смотреть на Домклик',
-      });
-      renderObjects();
-      markDirty();
-    });
+    // Bulk multi-file upload into «Актуальные предложения»
+    const bulkInput = document.getElementById('bulkOffersUpload');
+    const offersSection = document.getElementById('offers');
 
-    // Objects upload / drag-and-drop / plan toggle / reorder / delete
-    async function handleObjectImage(idx, file) {
+    async function handleBulkFiles(fileList) {
+      const files = Array.from(fileList || []).filter((f) => /^image\/(jpeg|png|webp)$/.test(f.type));
+      if (!files.length) return;
+      syncAllFromPage();
+      setStatus(`Загружаем картинки (${files.length})…`);
+      let added = 0;
+      for (const file of files) {
+        try {
+          const uploadedPath = await uploadImageFile(file);
+          siteData.offers.unshift({
+            id: `offer-${Date.now()}-${added}`,
+            title: 'Новое предложение',
+            subtitle: 'Нажмите, чтобы подписать район и условия',
+            region: 'spb',
+            image: uploadedPath,
+          });
+          added++;
+        } catch (err) {
+          setStatus(`Ошибка загрузки ${file.name}: ${err.message}`, 'dirty');
+        }
+      }
+      if (added > 0) {
+        renderOffers();
+        markDirty();
+        setStatus(`Загружено картинок: ${added}. Нажмите «Сохранить на сайт»!`, 'dirty');
+      }
+    }
+
+    if (bulkInput) {
+      bulkInput.addEventListener('change', (e) => {
+        handleBulkFiles(e.target.files);
+        e.target.value = '';
+      });
+    }
+
+    if (offersSection) {
+      offersSection.addEventListener('dragover', (e) => {
+        if (e.target.closest('[data-offer-drop]')) return;
+        e.preventDefault();
+        offersGrid.classList.add('drop-active');
+      });
+      offersSection.addEventListener('dragleave', () => offersGrid.classList.remove('drop-active'));
+      offersSection.addEventListener('drop', (e) => {
+        if (e.target.closest('[data-offer-drop]')) return;
+        e.preventDefault();
+        offersGrid.classList.remove('drop-active');
+        handleBulkFiles(e.dataTransfer?.files);
+      });
+    }
+
+    // Individual offer card upload / drag-drop / reorder / delete
+    async function handleReplaceOfferImage(idx, file) {
       if (!file) return;
       syncAllFromPage();
-      setStatus('Загружаем фото объекта…');
+      setStatus('Заменяем картинку…');
       try {
         const uploadedPath = await uploadImageFile(file);
-        siteData.objects[idx].image = uploadedPath;
-        renderObjects();
+        siteData.offers[idx].image = uploadedPath;
+        renderOffers();
         markDirty();
-        setStatus('Фото загружено — нажмите «Сохранить на сайт»', 'dirty');
+        setStatus('Картинка заменена — нажмите «Сохранить на сайт»', 'dirty');
       } catch (err) {
         setStatus(`Ошибка фото: ${err.message}`, 'dirty');
       }
     }
 
-    objectsGrid.addEventListener('change', (e) => {
-      const up = e.target.closest('input[data-obj-upload]');
+    offersGrid.addEventListener('change', (e) => {
+      const up = e.target.closest('input[data-offer-upload]');
       if (up) {
-        handleObjectImage(Number(up.dataset.objUpload), up.files?.[0]);
+        handleReplaceOfferImage(Number(up.dataset.offerUpload), up.files?.[0]);
         up.value = '';
       }
     });
 
-    objectsGrid.addEventListener('dragover', (e) => {
-      const zone = e.target.closest('[data-obj-drop]');
+    offersGrid.addEventListener('dragover', (e) => {
+      const zone = e.target.closest('[data-offer-drop]');
       if (!zone) return;
       e.preventDefault();
       zone.classList.add('drop-active');
     });
 
-    objectsGrid.addEventListener('dragleave', (e) => {
-      const zone = e.target.closest('[data-obj-drop]');
+    offersGrid.addEventListener('dragleave', (e) => {
+      const zone = e.target.closest('[data-offer-drop]');
       if (zone) zone.classList.remove('drop-active');
     });
 
-    objectsGrid.addEventListener('drop', (e) => {
-      const zone = e.target.closest('[data-obj-drop]');
+    offersGrid.addEventListener('drop', (e) => {
+      const zone = e.target.closest('[data-offer-drop]');
       if (!zone) return;
       e.preventDefault();
       zone.classList.remove('drop-active');
-      handleObjectImage(Number(zone.dataset.objDrop), e.dataTransfer?.files?.[0]);
+      handleReplaceOfferImage(Number(zone.dataset.offerDrop), e.dataTransfer?.files?.[0]);
     });
 
-    objectsGrid.addEventListener('click', (e) => {
-      const planBtn = e.target.closest('[data-obj-plan]');
-      if (planBtn) {
-        syncAllFromPage();
-        const idx = Number(planBtn.dataset.objPlan);
-        siteData.objects[idx].isFloorplan = !siteData.objects[idx].isFloorplan;
-        renderObjects();
-        markDirty();
-        return;
-      }
-
-      const moveBtn = e.target.closest('[data-obj-move]');
+    offersGrid.addEventListener('click', (e) => {
+      const moveBtn = e.target.closest('[data-offer-move]');
       if (moveBtn) {
         syncAllFromPage();
         const idx = Number(moveBtn.dataset.idx);
-        const target = idx + (moveBtn.dataset.objMove === 'up' ? -1 : 1);
-        if (target >= 0 && target < siteData.objects.length) {
-          const [item] = siteData.objects.splice(idx, 1);
-          siteData.objects.splice(target, 0, item);
-          renderObjects();
+        const target = idx + (moveBtn.dataset.offerMove === 'prev' ? -1 : 1);
+        if (target >= 0 && target < siteData.offers.length) {
+          const [item] = siteData.offers.splice(idx, 1);
+          siteData.offers.splice(target, 0, item);
+          renderOffers();
           markDirty();
         }
         return;
       }
 
-      const delBtn = e.target.closest('[data-obj-del]');
+      const delBtn = e.target.closest('[data-offer-del]');
       if (delBtn) {
         syncAllFromPage();
-        siteData.objects.splice(Number(delBtn.dataset.objDel), 1);
-        renderObjects();
+        siteData.offers.splice(Number(delBtn.dataset.offerDel), 1);
+        renderOffers();
         markDirty();
       }
     });
@@ -609,7 +604,7 @@
 
     hydrateStaticBindings();
     renderServices();
-    renderObjects();
+    renderOffers();
     renderProcessSteps();
     renderReviews();
     setStatus('Готово к редактированию');

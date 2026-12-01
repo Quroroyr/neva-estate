@@ -113,7 +113,7 @@ if ($action === 'load') {
 if ($action === 'save-site' && $method === 'POST') {
     requireAuth($isConfigured);
     $data = json_decode((string)file_get_contents('php://input'), true);
-    if (!is_array($data) || !isset($data['profile']) || !isset($data['objects'])) {
+    if (!is_array($data) || !isset($data['profile']) || (!isset($data['offers']) && !isset($data['objects']))) {
         respond(400, ['ok' => false, 'error' => 'Некорректная структура site.json.']);
     }
     $data['updatedAt'] = gmdate('c');

@@ -43,7 +43,7 @@
 
       <nav class="header-nav" aria-label="Разделы сайта">
         <a href="#services">Услуги</a>
-        <a href="#objects">Объекты</a>
+        <a href="#offers">Предложения</a>
         <a href="#process">Этапы сделки</a>
         <a href="#contacts">Контакты</a>
         <a href="#reviews">Отзывы</a>
@@ -80,7 +80,7 @@
     <div class="mobile-drawer" id="mobileDrawer">
       <nav class="mobile-drawer__links" aria-label="Мобильное меню">
         <a href="#services">Услуги</a>
-        <a href="#objects">Актуальные объекты</a>
+        <a href="#offers">Актуальные предложения</a>
         <a href="#process">Этапы сделки</a>
         <a href="#contacts">Контакты</a>
         <a href="#reviews">Отзывы с Домклик и Авито</a>
@@ -377,214 +377,118 @@
       </div>
     </section>
 
-    <!-- Active Objects Showcase (Real SPb & LO objects from Domclick & Avito) -->
-    <section class="section section--surface" id="objects">
+    <!-- Active Offers Gallery («Актуальные предложения» — curated visual cards + Lightbox) -->
+    <section class="section section--surface" id="offers">
       <div class="container">
         <div class="section-head" data-reveal>
           <div>
-            <h2 class="section-title">Актуальные объекты в работе</h2>
-            <p class="section-desc">
-              Реальные квартиры в Санкт-Петербурге и Ленинградской области, опубликованные на Домклик и Авито.
+            <h2 class="section-title" id="offersTitle">Актуальные предложения</h2>
+            <p class="section-desc" id="offersDesc">
+              Свежая подборка жилых комплексов Санкт-Петербурга и Ленобласти с планировками, ценами и сниженными платежами — нажмите на карточку, чтобы рассмотреть детали.
             </p>
           </div>
 
-          <div class="filter-tabs" role="tablist" aria-label="Фильтр объектов по региону" id="objectFilters">
+          <div class="filter-tabs" role="tablist" aria-label="Фильтр предложений по региону" id="offerFilters">
             <button type="button" class="filter-tab is-active" role="tab" aria-selected="true" data-filter="all">
-              Все объекты
+              Все предложения
             </button>
             <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="spb">
               Санкт-Петербург
             </button>
             <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="lo">
-              Ленобласть и Пушкин
+              Ленобласть
             </button>
           </div>
         </div>
 
-        <div class="objects-grid" id="objectsGrid">
-          <!-- Object 1 -->
-          <article class="object-card" data-region="spb" data-reveal>
-            <div class="object-card__media">
-              <img
-                src="assets/obj-belgradskaya.jpg"
-                alt="3-комнатная квартира 86,7 м² на Белградской улице, Санкт-Петербург"
-                loading="lazy"
-                width="640"
-                height="400"
-              />
-              <span class="object-card__badge">Домклик · Авито</span>
-            </div>
-            <div class="object-card__body">
-              <div class="object-card__price-row">
-                <span class="object-card__price tabular">23 150 000 ₽</span>
-                <span class="object-card__ppm tabular">267 013 ₽/м²</span>
-              </div>
-              <h3 class="object-card__specs tabular">3-комн. квартира · 86,7 м² · 10/12 эт.</h3>
-              <p class="object-card__address">
-                <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                  <path d="M8 1.5a4.5 4.5 0 0 0-4.5 4.5c0 3.3 4.5 8.5 4.5 8.5s4.5-5.2 4.5-8.5A4.5 4.5 0 0 0 8 1.5Zm0 6.2a1.7 1.7 0 1 1 0-3.4 1.7 1.7 0 0 1 0 3.4Z" />
-                </svg>
-                Санкт-Петербург, Купчино, Белградская ул., 26 к7
-              </p>
-              <div class="object-card__footer">
-                <a
-                  href="https://domclick.ru/card/sale__flat__2082316860"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="object-link"
-                >
-                  Смотреть на Домклик
-                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 11 11 5M6 5h5v5" /></svg>
-                </a>
-                <a
-                  href="https://wa.me/79921249022?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%98%D0%BD%D1%82%D0%B5%D1%80%D0%B5%D1%81%D1%83%D0%B5%D1%82%203-%D0%BA%D0%BE%D0%BC%D0%BD.%20%D0%BA%D0%B2%D0%B0%D1%80%D1%82%D0%B8%D1%80%D0%B0%2086%2C7%20%D0%BC%C2%B2%20%D0%BD%D0%B0%20%D0%91%D0%B5%D0%BB%D0%B3%D1%80%D0%B0%D0%B4%D1%81%D0%BA%D0%BE%D0%B9%2026%20%D0%BA7."
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="btn btn--surface btn--sm"
-                >
-                  Уточнить детали
-                </a>
-              </div>
-            </div>
-          </article>
+        <div class="offers-grid" id="offersGrid">
+          <button type="button" class="offer-card" data-region="all" data-offer-index="0" data-reveal>
+            <span class="offer-card__poster">
+              <img src="assets/offers/offer-01-ipoteka.jpg" alt="Ипотека для всех — любая квартира с платежом от 1 700 ₽" loading="lazy" width="480" height="720" />
+              <span class="offer-card__zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M11 8v6M8 11h6"/></svg></span>
+            </span>
+            <span class="offer-card__caption">
+              <span class="offer-card__title">Ипотека для всех — платёж от 1 700 ₽/мес</span>
+              <span class="offer-card__sub">Специальные программы от застройщиков СПб и ЛО</span>
+            </span>
+          </button>
 
-          <!-- Object 2 -->
-          <article class="object-card" data-region="lo" data-reveal style="--reveal-delay: 80ms">
-            <div class="object-card__media object-card__media--plan">
-              <img
-                src="assets/obj-yukki.jpg"
-                alt="Планировка квартиры 76,5 м² в д. Юкки, Тенистая улица, 5"
-                loading="lazy"
-                width="640"
-                height="400"
-              />
-              <span class="object-card__badge">Планировка · Росреестр</span>
-            </div>
-            <div class="object-card__body">
-              <div class="object-card__price-row">
-                <span class="object-card__price tabular">17 500 000 ₽</span>
-                <span class="object-card__ppm tabular">228 758 ₽/м²</span>
-              </div>
-              <h3 class="object-card__specs tabular">Квартира · 76,5 м² · 2/3 эт.</h3>
-              <p class="object-card__address">
-                <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                  <path d="M8 1.5a4.5 4.5 0 0 0-4.5 4.5c0 3.3 4.5 8.5 4.5 8.5s4.5-5.2 4.5-8.5A4.5 4.5 0 0 0 8 1.5Zm0 6.2a1.7 1.7 0 1 1 0-3.4 1.7 1.7 0 0 1 0 3.4Z" />
-                </svg>
-                Ленинградская область, Всеволожский р-н, д. Юкки, Тенистая ул., 5
-              </p>
-              <div class="object-card__footer">
-                <a
-                  href="https://domclick.ru/card/sale__flat__2082551032"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="object-link"
-                >
-                  Смотреть на Домклик
-                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 11 11 5M6 5h5v5" /></svg>
-                </a>
-                <a
-                  href="https://wa.me/79921249022?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%98%D0%BD%D1%82%D0%B5%D1%80%D0%B5%D1%81%D1%83%D0%B5%D1%82%20%D0%BA%D0%B2%D0%B0%D1%80%D1%82%D0%B8%D1%80%D0%B0%2076%2C5%20%D0%BC%C2%B2%20%D0%B2%20%D0%AE%D0%BA%D0%BA%D0%B0%D1%85%20(%D0%A2%D0%B5%D0%BD%D0%B8%D1%81%D1%82%D0%B0%D1%8F%205)."
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="btn btn--surface btn--sm"
-                >
-                  Уточнить детали
-                </a>
-              </div>
-            </div>
-          </article>
+          <button type="button" class="offer-card" data-region="lo" data-offer-index="1" data-reveal style="--reveal-delay: 50ms">
+            <span class="offer-card__poster">
+              <img src="assets/offers/offer-02-vsevolozhsk-2029.jpg" alt="Всеволожский район ЛО · IV кв. 2029 · платежи 1 700 ₽ на 10 мес." loading="lazy" width="480" height="720" />
+              <span class="offer-card__zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M11 8v6M8 11h6"/></svg></span>
+            </span>
+            <span class="offer-card__caption">
+              <span class="offer-card__title">Всеволожский район ЛО · IV кв. 2029</span>
+              <span class="offer-card__sub">Без отделки · платежи 1 700 ₽ на 10 мес.</span>
+            </span>
+          </button>
 
-          <!-- Object 3 -->
-          <article class="object-card" data-region="spb" data-reveal style="--reveal-delay: 120ms">
-            <div class="object-card__media">
-              <img
-                src="assets/obj-kubinskaya.jpg"
-                alt="1-комнатная квартира 39,5 м² на Кубинской улице, Санкт-Петербург"
-                loading="lazy"
-                width="640"
-                height="400"
-              />
-              <span class="object-card__badge">Домклик</span>
-            </div>
-            <div class="object-card__body">
-              <div class="object-card__price-row">
-                <span class="object-card__price tabular">13 000 000 ₽</span>
-                <span class="object-card__ppm tabular">329 114 ₽/м²</span>
-              </div>
-              <h3 class="object-card__specs tabular">1-комн. квартира · 39,5 м² · 10 эт.</h3>
-              <p class="object-card__address">
-                <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                  <path d="M8 1.5a4.5 4.5 0 0 0-4.5 4.5c0 3.3 4.5 8.5 4.5 8.5s4.5-5.2 4.5-8.5A4.5 4.5 0 0 0 8 1.5Zm0 6.2a1.7 1.7 0 1 1 0-3.4 1.7 1.7 0 0 1 0 3.4Z" />
-                </svg>
-                Санкт-Петербург, Новоизмайловское, Кубинская ул., 82 к3 ст1
-              </p>
-              <div class="object-card__footer">
-                <a
-                  href="https://domclick.ru/card/sale__flat__2081696212"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="object-link"
-                >
-                  Смотреть на Домклик
-                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 11 11 5M6 5h5v5" /></svg>
-                </a>
-                <a
-                  href="https://wa.me/79921249022?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%98%D0%BD%D1%82%D0%B5%D1%80%D0%B5%D1%81%D1%83%D0%B5%D1%82%201-%D0%BA%D0%BE%D0%BC%D0%BD.%20%D0%BA%D0%B2%D0%B0%D1%80%D1%82%D0%B8%D1%80%D0%B0%2039%2C5%20%D0%BC%C2%B2%20%D0%BD%D0%B0%20%D0%9A%D1%83%D0%B1%D0%B8%D0%BD%D1%81%D0%BA%D0%BE%D0%B9%2082."
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="btn btn--surface btn--sm"
-                >
-                  Уточнить детали
-                </a>
-              </div>
-            </div>
-          </article>
+          <button type="button" class="offer-card" data-region="spb" data-offer-index="2" data-reveal style="--reveal-delay: 100ms">
+            <span class="offer-card__poster">
+              <img src="assets/offers/offer-03-moskovskiy-2028.jpg" alt="Московский район СПб · IV кв. 2028 · квартиры с отделкой" loading="lazy" width="480" height="720" />
+              <span class="offer-card__zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M11 8v6M8 11h6"/></svg></span>
+            </span>
+            <span class="offer-card__caption">
+              <span class="offer-card__title">Московский район СПб · IV кв. 2028</span>
+              <span class="offer-card__sub">С отделкой · платежи от 9 800 ₽ на 12 мес.</span>
+            </span>
+          </button>
 
-          <!-- Object 4 -->
-          <article class="object-card" data-region="lo" data-reveal style="--reveal-delay: 180ms">
-            <div class="object-card__media">
-              <img
-                src="assets/obj-pushkin.jpg"
-                alt="2-комнатная квартира 43,6 м² в г. Пушкин, Ленинградская ул., 53"
-                loading="lazy"
-                width="640"
-                height="400"
-              />
-              <span class="object-card__badge">Домклик · Авито</span>
-            </div>
-            <div class="object-card__body">
-              <div class="object-card__price-row">
-                <span class="object-card__price tabular">8 190 000 ₽</span>
-                <span class="object-card__ppm tabular">187 844 ₽/м²</span>
-              </div>
-              <h3 class="object-card__specs tabular">2-комн. квартира · 43,6 м² · 3/5 эт.</h3>
-              <p class="object-card__address">
-                <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                  <path d="M8 1.5a4.5 4.5 0 0 0-4.5 4.5c0 3.3 4.5 8.5 4.5 8.5s4.5-5.2 4.5-8.5A4.5 4.5 0 0 0 8 1.5Zm0 6.2a1.7 1.7 0 1 1 0-3.4 1.7 1.7 0 0 1 0 3.4Z" />
-                </svg>
-                Санкт-Петербург, г. Пушкин, Ленинградская ул., 53
-              </p>
-              <div class="object-card__footer">
-                <a
-                  href="https://www.avito.ru/sankt-peterburg_pushkin/kvartiry/2-k._kvartira_436_m_35_et._8503005729"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="object-link"
-                >
-                  Смотреть на Авито
-                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 11 11 5M6 5h5v5" /></svg>
-                </a>
-                <a
-                  href="https://wa.me/79921249022?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%98%D0%BD%D1%82%D0%B5%D1%80%D0%B5%D1%81%D1%83%D0%B5%D1%82%202-%D0%BA%D0%BE%D0%BC%D0%BD.%20%D0%BA%D0%B2%D0%B0%D1%80%D1%82%D0%B8%D1%80%D0%B0%2043%2C6%20%D0%BC%C2%B2%20%D0%B2%20%D0%9F%D1%83%D1%88%D0%BA%D0%B8%D0%BD%D0%B5."
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="btn btn--surface btn--sm"
-                >
-                  Уточнить детали
-                </a>
-              </div>
-            </div>
-          </article>
+          <button type="button" class="offer-card" data-region="lo" data-offer-index="3" data-reveal style="--reveal-delay: 150ms">
+            <span class="offer-card__poster">
+              <img src="assets/offers/offer-04-vsevolozhsk-2028.jpg" alt="Всеволожский район ЛО · IV кв. 2028 · предчистовая отделка" loading="lazy" width="480" height="720" />
+              <span class="offer-card__zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M11 8v6M8 11h6"/></svg></span>
+            </span>
+            <span class="offer-card__caption">
+              <span class="offer-card__title">Всеволожский район ЛО · IV кв. 2028</span>
+              <span class="offer-card__sub">Предчистовая · платежи от 6 800 ₽ на 21 мес.</span>
+            </span>
+          </button>
+
+          <button type="button" class="offer-card" data-region="spb" data-offer-index="4" data-reveal>
+            <span class="offer-card__poster">
+              <img src="assets/offers/offer-05-pushkinskiy-2028.jpg" alt="Пушкинский район СПб · IV кв. 2028 · предчистовая отделка" loading="lazy" width="480" height="720" />
+              <span class="offer-card__zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M11 8v6M8 11h6"/></svg></span>
+            </span>
+            <span class="offer-card__caption">
+              <span class="offer-card__title">Пушкинский район СПб · IV кв. 2028</span>
+              <span class="offer-card__sub">Предчистовая · платежи от 7 300 ₽ на 21 мес.</span>
+            </span>
+          </button>
+
+          <button type="button" class="offer-card" data-region="spb" data-offer-index="5" data-reveal style="--reveal-delay: 50ms">
+            <span class="offer-card__poster">
+              <img src="assets/offers/offer-06-krasnogvardeyskiy-2028.jpg" alt="Красногвардейский район СПб · III кв. 2028 · квартиры с отделкой" loading="lazy" width="480" height="720" />
+              <span class="offer-card__zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M11 8v6M8 11h6"/></svg></span>
+            </span>
+            <span class="offer-card__caption">
+              <span class="offer-card__title">Красногвардейский район СПб · III кв. 2028</span>
+              <span class="offer-card__sub">С отделкой · платежи 1 700 ₽ на 12 мес.</span>
+            </span>
+          </button>
+
+          <button type="button" class="offer-card" data-region="lo" data-offer-index="6" data-reveal style="--reveal-delay: 100ms">
+            <span class="offer-card__poster">
+              <img src="assets/offers/offer-07-vsevolozhsk-2030.jpg" alt="Всеволожский район ЛО · I кв. 2030 · квартиры с отделкой" loading="lazy" width="480" height="720" />
+              <span class="offer-card__zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M11 8v6M8 11h6"/></svg></span>
+            </span>
+            <span class="offer-card__caption">
+              <span class="offer-card__title">Всеволожский район ЛО · I кв. 2030</span>
+              <span class="offer-card__sub">С отделкой · платежи 1 700 ₽ на 12 мес.</span>
+            </span>
+          </button>
+
+          <button type="button" class="offer-card" data-region="spb" data-offer-index="7" data-reveal style="--reveal-delay: 150ms">
+            <span class="offer-card__poster">
+              <img src="assets/offers/offer-08-pushkinskiy-2029.jpg" alt="Пушкинский район СПб · I кв. 2029 · квартиры с отделкой" loading="lazy" width="480" height="720" />
+              <span class="offer-card__zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M11 8v6M8 11h6"/></svg></span>
+            </span>
+            <span class="offer-card__caption">
+              <span class="offer-card__title">Пушкинский район СПб · I кв. 2029</span>
+              <span class="offer-card__sub">С отделкой · платежи 1 700 ₽ на 12 мес.</span>
+            </span>
+          </button>
         </div>
       </div>
     </section>
@@ -915,7 +819,7 @@
             <div class="footer-col__title">Навигация</div>
             <ul>
               <li><a href="#services">Услуги</a></li>
-              <li><a href="#objects">Объекты</a></li>
+              <li><a href="#offers">Предложения</a></li>
               <li><a href="#process">Этапы сделки</a></li>
               <li><a href="#reviews">Отзывы</a></li>
             </ul>
@@ -969,6 +873,48 @@
 
   <div class="copy-toast" id="copyToast" role="status" aria-live="polite">
     Номер +7 992 124-90-22 скопирован
+  </div>
+
+  <!-- Fullscreen Offer Lightbox Viewer -->
+  <div class="lightbox" id="offerLightbox" role="dialog" aria-modal="true" aria-label="Просмотр предложения" aria-hidden="true">
+    <div class="lightbox__top">
+      <span class="lightbox__counter tabular" id="lightboxCounter">1 / 8</span>
+      <button type="button" class="lightbox__close" id="lightboxClose" aria-label="Закрыть просмотр">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="lightbox__stage" id="lightboxStage">
+      <button type="button" class="lightbox__nav lightbox__nav--prev" id="lightboxPrev" aria-label="Предыдущее предложение">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m15 18-6-6 6-6" />
+        </svg>
+      </button>
+      <img class="lightbox__img" id="lightboxImg" src="" alt="" />
+      <button type="button" class="lightbox__nav lightbox__nav--next" id="lightboxNext" aria-label="Следующее предложение">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m9 18 6-6-6-6" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="lightbox__bottom">
+      <div>
+        <div class="lightbox__meta-title" id="lightboxTitle"></div>
+        <div class="lightbox__meta-sub" id="lightboxSub"></div>
+      </div>
+      <div class="lightbox__actions">
+        <a id="lightboxTgBtn" href="https://t.me/+79921249022" target="_blank" rel="noopener noreferrer" class="btn btn--primary btn--sm">
+          Уточнить в Telegram
+        </a>
+        <a id="lightboxWaBtn" href="https://wa.me/79921249022" target="_blank" rel="noopener noreferrer" class="btn btn--on-red-outline btn--sm">
+          Написать в WhatsApp
+        </a>
+      </div>
+    </div>
   </div>
 
   <script src="app.js" defer></script>

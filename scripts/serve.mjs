@@ -189,7 +189,7 @@ async function handleAdminApi(req, res, urlObj) {
   if (action === 'save-site' && method === 'POST') {
     const raw = await readBodyBuffer(req, 1024 * 1024);
     const data = JSON.parse(raw.toString('utf8'));
-    if (!data || !data.profile || !Array.isArray(data.objects)) {
+    if (!data || !data.profile || (!Array.isArray(data.offers) && !Array.isArray(data.objects))) {
       return sendJson(res, 400, { ok: false, error: 'Некорректная структура site.json.' });
     }
     data.updatedAt = new Date().toISOString();

@@ -395,7 +395,7 @@
         <nav class="header-nav" aria-label="Быстрый переход по блокам">
           <a href="#hero">Первый экран</a>
           <a href="#services">Услуги</a>
-          <a href="#objects">Объекты</a>
+          <a href="#offers">Предложения</a>
           <a href="#process">Этапы</a>
           <a href="#contacts">Контакты</a>
           <a href="#reviews">Отзывы</a>
@@ -490,21 +490,24 @@
         </div>
       </section>
 
-      <!-- OBJECTS SECTION (Exact Cards Grid + Upload Photo / Add / Reorder / Delete) -->
-      <section class="section section--surface" id="objects">
+      <!-- OFFERS SECTION (Visual Multi-Image Dropzone + Editable Offer Posters Grid) -->
+      <section class="section section--surface" id="offers">
         <div class="container">
           <div class="section-head">
             <div>
-              <h2 class="section-title">Актуальные объекты в работе</h2>
-              <p class="section-desc">
-                Редактируйте цену, параметры и адрес прямо на карточке. Фото можно загрузить кнопкой или перетащить мышкой на карточку.
+              <h2 class="section-title is-editable" contenteditable="true" data-bind="profile.offersTitle">Актуальные предложения</h2>
+              <p class="section-desc is-editable" contenteditable="true" data-bind="profile.offersDesc">
+                Свежая подборка жилых комплексов Санкт-Петербурга и Ленобласти — загружайте сразу несколько картинок или перетащите их прямо сюда.
               </p>
             </div>
 
-            <button type="button" class="btn btn--primary" id="addObjectBtn">+ Добавить квартиру</button>
+            <label class="btn btn--primary" style="cursor: pointer;">
+              + Загрузить картинки (можно сразу несколько)
+              <input type="file" id="bulkOffersUpload" accept="image/jpeg,image/png,image/webp" multiple style="display: none;" />
+            </label>
           </div>
 
-          <div class="objects-grid" id="objectsGrid"></div>
+          <div class="offers-grid" id="offersGrid"></div>
         </div>
       </section>
 
