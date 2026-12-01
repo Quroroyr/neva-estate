@@ -1,0 +1,976 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Евгения Васильева — Недвижимость в Санкт-Петербурге | Петербургская Недвижимость</title>
+  <meta
+    name="description"
+    content="Евгения Васильева — риелтор и сертифицированный ипотечный брокер агентства «Петербургская Недвижимость». Новостройки в Санкт-Петербурге и ЛО, вторичный рынок, ипотека и страхование."
+  />
+  <meta property="og:title" content="Евгения Васильева — Петербургская Недвижимость" />
+  <meta
+    property="og:description"
+    content="Подбор новостроек в Санкт-Петербурге и ЛО, сопровождение сделок на вторичном рынке, ипотека и страхование. Рейтинг 5,0 на Домклик и Авито."
+  />
+  <meta property="og:image" content="assets/portrait.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Onest:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <!-- Header (pn.ru architectural white navigation bar) -->
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a href="#top" class="brand-lockup" aria-label="Петербургская Недвижимость — Евгения Васильева">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M3 19V5H11V19H8.3V7.7H5.7V19H3Z" fill="#FFFFFF" />
+            <path d="M13 19V5H15.7V10.6H18.3V5H21V19H18.3V13.2H15.7V19H13Z" fill="#FFFFFF" />
+          </svg>
+        </span>
+        <span class="brand-wordmark">
+          <span>Петербургская</span>
+          <span>Недвижимость</span>
+        </span>
+      </a>
+
+      <nav class="header-nav" aria-label="Разделы сайта">
+        <a href="#services">Услуги</a>
+        <a href="#objects">Объекты</a>
+        <a href="#process">Этапы сделки</a>
+        <a href="#contacts">Контакты</a>
+        <a href="#reviews">Отзывы</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="tel:+79921249022" class="header-phone">
+          <span class="header-phone__num tabular">+7 992 124-90-22</span>
+          <span class="header-phone__city">
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path d="M8 1.5a4.5 4.5 0 0 0-4.5 4.5c0 3.3 4.5 8.5 4.5 8.5s4.5-5.2 4.5-8.5A4.5 4.5 0 0 0 8 1.5Zm0 6.2a1.7 1.7 0 1 1 0-3.4 1.7 1.7 0 0 1 0 3.4Z" />
+            </svg>
+            Санкт-Петербург и ЛО
+          </span>
+        </a>
+        <a href="#contacts" class="btn btn--primary btn--sm">Связаться</a>
+        <button
+          type="button"
+          class="mobile-menu-btn"
+          id="mobileMenuBtn"
+          aria-expanded="false"
+          aria-controls="mobileDrawer"
+          aria-label="Открыть меню"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="4" y1="7" x2="20" y2="7" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="17" x2="20" y2="17" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-drawer" id="mobileDrawer">
+      <nav class="mobile-drawer__links" aria-label="Мобильное меню">
+        <a href="#services">Услуги</a>
+        <a href="#objects">Актуальные объекты</a>
+        <a href="#process">Этапы сделки</a>
+        <a href="#contacts">Контакты</a>
+        <a href="#reviews">Отзывы с Домклик и Авито</a>
+      </nav>
+      <div class="mobile-drawer__actions">
+        <a href="tel:+79921249022" class="btn btn--primary btn--sm">Позвонить</a>
+        <a href="https://t.me/+79921249022" target="_blank" rel="noopener noreferrer" class="btn btn--surface btn--sm">Telegram</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Band (#F5F5F5 pn.ru architectural field) -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <h1 class="hero-title" data-reveal>
+            Евгения Васильева —<br />
+            недвижимость <span class="hero-title__accent">в Санкт-Петербурге</span>
+          </h1>
+
+          <p class="hero-lead" data-reveal style="--reveal-delay: 80ms">
+            Риелтор и сертифицированный ипотечный брокер агентства «Петербургская Недвижимость».
+            Подбираю новостройки в СПб и ЛО, сопровождаю покупку и продажу на вторичном рынке,
+            помогаю с одобрением ипотеки и страхованием сделки.
+          </p>
+
+          <!-- Interactive First-Viewport Goal Selector -->
+          <div class="goal-panel" data-reveal style="--reveal-delay: 150ms">
+            <div class="goal-tabs" role="tablist" aria-label="Выберите вашу задачу" id="goalTabs">
+              <button type="button" class="goal-tab is-active" role="tab" aria-selected="true" data-goal="newbuild">
+                Новостройка
+              </button>
+              <button type="button" class="goal-tab" role="tab" aria-selected="false" data-goal="sell">
+                Продать квартиру
+              </button>
+              <button type="button" class="goal-tab" role="tab" aria-selected="false" data-goal="secondary">
+                Вторичный рынок
+              </button>
+              <button type="button" class="goal-tab" role="tab" aria-selected="false" data-goal="mortgage">
+                Ипотека
+              </button>
+              <span class="goal-tab-indicator" id="goalIndicator" aria-hidden="true"></span>
+            </div>
+
+            <div class="goal-body">
+              <div class="goal-summary" id="goalSummary">
+                <p class="goal-summary__title" id="goalTitle">
+                  Подбор квартиры в новостройках Санкт-Петербурга и Ленобласти
+                </p>
+                <p class="goal-summary__text" id="goalText">
+                  Сравним надёжные ЖК, планировки, сроки сдачи и действующие акции застройщиков. Расчёт ипотечных программ и бронирование под вашу задачу.
+                </p>
+              </div>
+
+              <div class="goal-cta-row">
+                <a
+                  id="goalTelegramBtn"
+                  href="https://t.me/+79921249022"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn--primary"
+                >
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M21.9 4.6c.3-1.2-.8-2.2-2-1.7L2.8 9.6c-1.2.5-1.1 2.2.1 2.6l4.4 1.4 1.7 5.3c.3 1 1.6 1.3 2.3.5l2.5-2.6 4.6 3.4c.9.7 2.2.2 2.4-.9l2.1-14.7ZM9.7 13.4l8.1-5.2-6.4 6.7-.3 2.7-1.4-4.2Z" />
+                  </svg>
+                  Обсудить в Telegram
+                </a>
+                <a
+                  id="goalWhatsappBtn"
+                  href="https://wa.me/79921249022"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn--white"
+                >
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12.04 2C6.54 2 2.08 6.46 2.08 11.96c0 1.93.55 3.81 1.6 5.42L2 22l4.76-1.56a9.9 9.9 0 0 0 5.28 1.51c5.5 0 9.96-4.46 9.96-9.96C22 6.46 17.54 2 12.04 2Zm5.8 14.08c-.24.68-1.41 1.3-1.95 1.38-.51.08-1.15.11-1.85-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.3-5.06-4.5-.15-.2-1.21-1.61-1.21-3.07 0-1.46.76-2.18 1.03-2.48.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.24.58.83 2.03.9 2.18.08.15.13.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.39-.45.52-.15.15-.3.31-.13.61.18.3.78 1.29 1.68 2.09 1.15 1.03 2.13 1.35 2.43 1.5.3.15.48.13.66-.08.18-.2.76-.88.96-1.18.2-.3.4-.25.67-.15.27.1 1.72.81 2.01.96.3.15.5.22.57.34.08.13.08.73-.17 1.41Z" />
+                  </svg>
+                  Написать в WhatsApp
+                </a>
+                <a href="tel:+79921249022" class="btn btn--surface tabular">
+                  +7 992 124-90-22
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Real Verified Metrics -->
+          <div class="hero-metrics" data-reveal style="--reveal-delay: 220ms">
+            <div class="hero-metric">
+              <span class="hero-metric__val tabular" data-count-to="15">15</span>
+              <span class="hero-metric__label">сделок за последние 12 мес. на Домклик</span>
+            </div>
+            <div class="hero-metric">
+              <span class="hero-metric__val tabular">
+                <span data-count-to="5.0" data-decimals="1">5,0</span>
+                <span class="hero-metric__star" aria-hidden="true">★</span>
+              </span>
+              <span class="hero-metric__label">рейтинг на Домклик и Авито</span>
+            </div>
+            <div class="hero-metric">
+              <span class="hero-metric__val tabular">5+ лет</span>
+              <span class="hero-metric__label">подтверждённой практики на Домклик</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Portrait Column (Real high-res photo harmonized with pn.ru red) -->
+        <aside class="portrait-stage" data-reveal="clip" style="--reveal-delay: 120ms">
+          <figure class="portrait-frame" id="portraitFrame">
+            <img
+              src="assets/portrait.png"
+              alt="Евгения Васильева — риелтор и ипотечный брокер агентства Петербургская Недвижимость"
+              width="720"
+              height="780"
+              fetchpriority="high"
+            />
+          </figure>
+          <div class="portrait-caption">
+            <div>
+              <div class="portrait-caption__name">Евгения Васильева</div>
+              <div class="portrait-caption__role">Агентство «Петербургская Недвижимость»</div>
+            </div>
+            <span class="verified-pill">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M13.5 4.5 6.5 11.5 3 8" />
+              </svg>
+              Профиль подтверждён
+            </span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Services Section (Architectural Hairline Ledger) -->
+    <section class="section" id="services">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <div>
+            <h2 class="section-title">Направления работы</h2>
+            <p class="section-desc">
+              Полный цикл сопровождения сделок с недвижимостью в Санкт-Петербурге и Ленинградской области — от подбора и одобрения ипотеки до безопасных расчётов.
+            </p>
+          </div>
+        </div>
+
+        <div class="services-ledger">
+          <article class="service-cell" data-reveal>
+            <div class="service-cell__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 21h18" />
+                <path d="M5 21V7l7-4 7 4v14" />
+                <path d="M9 21v-4h6v4" />
+                <path d="M9 10h.01M15 10h.01M9 13.5h.01M15 13.5h.01" />
+              </svg>
+            </div>
+            <h3 class="service-cell__title">Новостройки СПб и Ленинградской области</h3>
+            <p class="service-cell__text">
+              Подбираю квартиры среди проверенных жилых комплексов города и области. Сравниваю репутацию застройщиков, реальные сроки сдачи, планировки, отделку и способы оплаты.
+            </p>
+            <div class="service-cell__tags">
+              <span class="service-tag">С отделкой и без</span>
+              <span class="service-tag">Рассрочка и акции</span>
+              <span class="service-tag">Сравнение ЖК</span>
+            </div>
+          </article>
+
+          <article class="service-cell" data-reveal style="--reveal-delay: 80ms">
+            <div class="service-cell__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 10.5 12 3l9 7.5" />
+                <path d="M5 9.5V20h14V9.5" />
+                <path d="M9.5 20v-6h5v6" />
+              </svg>
+            </div>
+            <h3 class="service-cell__title">Покупка и продажа на вторичном рынке</h3>
+            <p class="service-cell__text">
+              Оцениваю рыночную стоимость, организую профессиональную съёмку, показы и переговоры. Проверяю юридическую чистоту объекта и собственников до внесения аванса.
+            </p>
+            <div class="service-cell__tags">
+              <span class="service-tag">Проверка документов</span>
+              <span class="service-tag">Переговоры и торг</span>
+              <span class="service-tag">Подготовка ДКП</span>
+            </div>
+          </article>
+
+          <article class="service-cell" data-reveal style="--reveal-delay: 140ms">
+            <div class="service-cell__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <path d="M3 10h18" />
+                <path d="M7 15h4" />
+              </svg>
+            </div>
+            <h3 class="service-cell__title">Сертифицированный ипотечный брокеридж</h3>
+            <p class="service-cell__text">
+              Рассчитываю комфортную нагрузку, подбираю оптимальные банковские программы и сопровождаю одобрение ипотеки, включая сложные случаи, материнский капитал и жилищные сертификаты.
+            </p>
+            <div class="service-cell__tags">
+              <span class="service-tag">Одобрение ипотеки</span>
+              <span class="service-tag">Маткапитал</span>
+              <span class="service-tag">Сертификаты</span>
+            </div>
+          </article>
+
+          <article class="service-cell" data-reveal style="--reveal-delay: 200ms">
+            <div class="service-cell__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3 4 6.5v5.2c0 4.6 3.4 8.7 8 9.8 4.6-1.1 8-5.2 8-9.8V6.5L12 3Z" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+            </div>
+            <h3 class="service-cell__title">Страхование и безопасные расчёты</h3>
+            <p class="service-cell__text">
+              Помогаю оформить ипотечное и имущественное страхование без переплат, выстраиваю безопасную схему взаиморасчётов и контролирую регистрацию перехода права собственности.
+            </p>
+            <div class="service-cell__tags">
+              <span class="service-tag">Ипотечное страхование</span>
+              <span class="service-tag">Работа по договору</span>
+              <span class="service-tag">Аккредитив / СБР</span>
+            </div>
+          </article>
+        </div>
+
+        <!-- Expandable Checklist of Real Services from Domclick -->
+        <div class="included-box" data-reveal>
+          <button
+            type="button"
+            class="included-trigger"
+            id="includedTrigger"
+            aria-expanded="false"
+            aria-controls="includedContent"
+          >
+            <span class="included-trigger__left">
+              <span class="included-trigger__title">Что входит в полное сопровождение сделки</span>
+              <span class="included-trigger__meta">
+                Работа по договору · Базовый тариф на вторичке от <strong class="tabular">80 000 ₽</strong>
+              </span>
+            </span>
+            <span class="included-trigger__chevron" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m4 6 4 4 4-4" />
+              </svg>
+            </span>
+          </button>
+
+          <div class="included-content" id="includedContent">
+            <div class="included-content__inner">
+              <ul class="included-list">
+                <li>
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 4.5 6.5 11 3.5 8" /></svg>
+                  Аналитика рынка и оценка реальной стоимости объекта
+                </li>
+                <li>
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 4.5 6.5 11 3.5 8" /></svg>
+                  Профессиональная фотосъёмка и подготовка объявления
+                </li>
+                <li>
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 4.5 6.5 11 3.5 8" /></svg>
+                  Приём и фильтрация входящих звонков
+                </li>
+                <li>
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 4.5 6.5 11 3.5 8" /></svg>
+                  Организация и проведение показов
+                </li>
+                <li>
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 4.5 6.5 11 3.5 8" /></svg>
+                  Ведение переговоров и аргументированный торг
+                </li>
+                <li>
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 4.5 6.5 11 3.5 8" /></svg>
+                  Проверка документов и собственников объекта
+                </li>
+                <li>
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 4.5 6.5 11 3.5 8" /></svg>
+                  Подготовка договора купли-продажи (ДКП)
+                </li>
+                <li>
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 4.5 6.5 11 3.5 8" /></svg>
+                  Помощь в одобрении ипотеки
+                </li>
+                <li>
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 4.5 6.5 11 3.5 8" /></svg>
+                  Работа с материнским капиталом и сертификатами
+                </li>
+                <li>
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 4.5 6.5 11 3.5 8" /></svg>
+                  Организация сделки, взаиморасчётов и страхования
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Active Objects Showcase (Real SPb & LO objects from Domclick & Avito) -->
+    <section class="section section--surface" id="objects">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <div>
+            <h2 class="section-title">Актуальные объекты в работе</h2>
+            <p class="section-desc">
+              Реальные квартиры в Санкт-Петербурге и Ленинградской области, опубликованные на Домклик и Авито.
+            </p>
+          </div>
+
+          <div class="filter-tabs" role="tablist" aria-label="Фильтр объектов по региону" id="objectFilters">
+            <button type="button" class="filter-tab is-active" role="tab" aria-selected="true" data-filter="all">
+              Все объекты
+            </button>
+            <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="spb">
+              Санкт-Петербург
+            </button>
+            <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="lo">
+              Ленобласть и Пушкин
+            </button>
+          </div>
+        </div>
+
+        <div class="objects-grid" id="objectsGrid">
+          <!-- Object 1 -->
+          <article class="object-card" data-region="spb" data-reveal>
+            <div class="object-card__media">
+              <img
+                src="assets/obj-belgradskaya.jpg"
+                alt="3-комнатная квартира 86,7 м² на Белградской улице, Санкт-Петербург"
+                loading="lazy"
+                width="640"
+                height="400"
+              />
+              <span class="object-card__badge">Домклик · Авито</span>
+            </div>
+            <div class="object-card__body">
+              <div class="object-card__price-row">
+                <span class="object-card__price tabular">23 150 000 ₽</span>
+                <span class="object-card__ppm tabular">267 013 ₽/м²</span>
+              </div>
+              <h3 class="object-card__specs tabular">3-комн. квартира · 86,7 м² · 10/12 эт.</h3>
+              <p class="object-card__address">
+                <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                  <path d="M8 1.5a4.5 4.5 0 0 0-4.5 4.5c0 3.3 4.5 8.5 4.5 8.5s4.5-5.2 4.5-8.5A4.5 4.5 0 0 0 8 1.5Zm0 6.2a1.7 1.7 0 1 1 0-3.4 1.7 1.7 0 0 1 0 3.4Z" />
+                </svg>
+                Санкт-Петербург, Купчино, Белградская ул., 26 к7
+              </p>
+              <div class="object-card__footer">
+                <a
+                  href="https://domclick.ru/card/sale__flat__2082316860"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="object-link"
+                >
+                  Смотреть на Домклик
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 11 11 5M6 5h5v5" /></svg>
+                </a>
+                <a
+                  href="https://wa.me/79921249022?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%98%D0%BD%D1%82%D0%B5%D1%80%D0%B5%D1%81%D1%83%D0%B5%D1%82%203-%D0%BA%D0%BE%D0%BC%D0%BD.%20%D0%BA%D0%B2%D0%B0%D1%80%D1%82%D0%B8%D1%80%D0%B0%2086%2C7%20%D0%BC%C2%B2%20%D0%BD%D0%B0%20%D0%91%D0%B5%D0%BB%D0%B3%D1%80%D0%B0%D0%B4%D1%81%D0%BA%D0%BE%D0%B9%2026%20%D0%BA7."
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn--surface btn--sm"
+                >
+                  Уточнить детали
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Object 2 -->
+          <article class="object-card" data-region="lo" data-reveal style="--reveal-delay: 80ms">
+            <div class="object-card__media object-card__media--plan">
+              <img
+                src="assets/obj-yukki.jpg"
+                alt="Планировка квартиры 76,5 м² в д. Юкки, Тенистая улица, 5"
+                loading="lazy"
+                width="640"
+                height="400"
+              />
+              <span class="object-card__badge">Планировка · Росреестр</span>
+            </div>
+            <div class="object-card__body">
+              <div class="object-card__price-row">
+                <span class="object-card__price tabular">17 500 000 ₽</span>
+                <span class="object-card__ppm tabular">228 758 ₽/м²</span>
+              </div>
+              <h3 class="object-card__specs tabular">Квартира · 76,5 м² · 2/3 эт.</h3>
+              <p class="object-card__address">
+                <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                  <path d="M8 1.5a4.5 4.5 0 0 0-4.5 4.5c0 3.3 4.5 8.5 4.5 8.5s4.5-5.2 4.5-8.5A4.5 4.5 0 0 0 8 1.5Zm0 6.2a1.7 1.7 0 1 1 0-3.4 1.7 1.7 0 0 1 0 3.4Z" />
+                </svg>
+                Ленинградская область, Всеволожский р-н, д. Юкки, Тенистая ул., 5
+              </p>
+              <div class="object-card__footer">
+                <a
+                  href="https://domclick.ru/card/sale__flat__2082551032"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="object-link"
+                >
+                  Смотреть на Домклик
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 11 11 5M6 5h5v5" /></svg>
+                </a>
+                <a
+                  href="https://wa.me/79921249022?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%98%D0%BD%D1%82%D0%B5%D1%80%D0%B5%D1%81%D1%83%D0%B5%D1%82%20%D0%BA%D0%B2%D0%B0%D1%80%D1%82%D0%B8%D1%80%D0%B0%2076%2C5%20%D0%BC%C2%B2%20%D0%B2%20%D0%AE%D0%BA%D0%BA%D0%B0%D1%85%20(%D0%A2%D0%B5%D0%BD%D0%B8%D1%81%D1%82%D0%B0%D1%8F%205)."
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn--surface btn--sm"
+                >
+                  Уточнить детали
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Object 3 -->
+          <article class="object-card" data-region="spb" data-reveal style="--reveal-delay: 120ms">
+            <div class="object-card__media">
+              <img
+                src="assets/obj-kubinskaya.jpg"
+                alt="1-комнатная квартира 39,5 м² на Кубинской улице, Санкт-Петербург"
+                loading="lazy"
+                width="640"
+                height="400"
+              />
+              <span class="object-card__badge">Домклик</span>
+            </div>
+            <div class="object-card__body">
+              <div class="object-card__price-row">
+                <span class="object-card__price tabular">13 000 000 ₽</span>
+                <span class="object-card__ppm tabular">329 114 ₽/м²</span>
+              </div>
+              <h3 class="object-card__specs tabular">1-комн. квартира · 39,5 м² · 10 эт.</h3>
+              <p class="object-card__address">
+                <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                  <path d="M8 1.5a4.5 4.5 0 0 0-4.5 4.5c0 3.3 4.5 8.5 4.5 8.5s4.5-5.2 4.5-8.5A4.5 4.5 0 0 0 8 1.5Zm0 6.2a1.7 1.7 0 1 1 0-3.4 1.7 1.7 0 0 1 0 3.4Z" />
+                </svg>
+                Санкт-Петербург, Новоизмайловское, Кубинская ул., 82 к3 ст1
+              </p>
+              <div class="object-card__footer">
+                <a
+                  href="https://domclick.ru/card/sale__flat__2081696212"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="object-link"
+                >
+                  Смотреть на Домклик
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 11 11 5M6 5h5v5" /></svg>
+                </a>
+                <a
+                  href="https://wa.me/79921249022?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%98%D0%BD%D1%82%D0%B5%D1%80%D0%B5%D1%81%D1%83%D0%B5%D1%82%201-%D0%BA%D0%BE%D0%BC%D0%BD.%20%D0%BA%D0%B2%D0%B0%D1%80%D1%82%D0%B8%D1%80%D0%B0%2039%2C5%20%D0%BC%C2%B2%20%D0%BD%D0%B0%20%D0%9A%D1%83%D0%B1%D0%B8%D0%BD%D1%81%D0%BA%D0%BE%D0%B9%2082."
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn--surface btn--sm"
+                >
+                  Уточнить детали
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Object 4 -->
+          <article class="object-card" data-region="lo" data-reveal style="--reveal-delay: 180ms">
+            <div class="object-card__media">
+              <img
+                src="assets/obj-pushkin.jpg"
+                alt="2-комнатная квартира 43,6 м² в г. Пушкин, Ленинградская ул., 53"
+                loading="lazy"
+                width="640"
+                height="400"
+              />
+              <span class="object-card__badge">Домклик · Авито</span>
+            </div>
+            <div class="object-card__body">
+              <div class="object-card__price-row">
+                <span class="object-card__price tabular">8 190 000 ₽</span>
+                <span class="object-card__ppm tabular">187 844 ₽/м²</span>
+              </div>
+              <h3 class="object-card__specs tabular">2-комн. квартира · 43,6 м² · 3/5 эт.</h3>
+              <p class="object-card__address">
+                <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                  <path d="M8 1.5a4.5 4.5 0 0 0-4.5 4.5c0 3.3 4.5 8.5 4.5 8.5s4.5-5.2 4.5-8.5A4.5 4.5 0 0 0 8 1.5Zm0 6.2a1.7 1.7 0 1 1 0-3.4 1.7 1.7 0 0 1 0 3.4Z" />
+                </svg>
+                Санкт-Петербург, г. Пушкин, Ленинградская ул., 53
+              </p>
+              <div class="object-card__footer">
+                <a
+                  href="https://www.avito.ru/sankt-peterburg_pushkin/kvartiry/2-k._kvartira_436_m_35_et._8503005729"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="object-link"
+                >
+                  Смотреть на Авито
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 11 11 5M6 5h5v5" /></svg>
+                </a>
+                <a
+                  href="https://wa.me/79921249022?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%98%D0%BD%D1%82%D0%B5%D1%80%D0%B5%D1%81%D1%83%D0%B5%D1%82%202-%D0%BA%D0%BE%D0%BC%D0%BD.%20%D0%BA%D0%B2%D0%B0%D1%80%D1%82%D0%B8%D1%80%D0%B0%2043%2C6%20%D0%BC%C2%B2%20%D0%B2%20%D0%9F%D1%83%D1%88%D0%BA%D0%B8%D0%BD%D0%B5."
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn--surface btn--sm"
+                >
+                  Уточнить детали
+                </a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Deal Process Timeline (Scroll-Driven Red Progress Rail) -->
+    <section class="section" id="process">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <div>
+            <h2 class="section-title">Как проходит сделка</h2>
+            <p class="section-desc">
+              Прозрачная последовательность без скрытых этапов и неожиданных условий — вы понимаете каждый шаг заранее.
+            </p>
+          </div>
+        </div>
+
+        <div class="process-track-wrap" id="processSection">
+          <div class="process-rail" aria-hidden="true">
+            <div class="process-rail__fill" id="processRailFill"></div>
+          </div>
+
+          <ol class="process-steps">
+            <li class="process-step is-reached" data-step="1" data-reveal>
+              <span class="process-step__num tabular">1</span>
+              <h3 class="process-step__title">Разбор задачи и бюджета</h3>
+              <p class="process-step__text">
+                Обсуждаем цель покупки или продажи, сроки, локации и финансовые параметры. При необходимости сразу оцениваем ипотечные возможности.
+              </p>
+            </li>
+            <li class="process-step" data-step="2" data-reveal style="--reveal-delay: 70ms">
+              <span class="process-step__num tabular">2</span>
+              <h3 class="process-step__title">Подбор или оценка объекта</h3>
+              <p class="process-step__text">
+                Формирую подборку релевантных новостроек или вторичных квартир без «пустых» вариантов. Для продавцов — точная аналитика цены и упаковка объекта.
+              </p>
+            </li>
+            <li class="process-step" data-step="3" data-reveal style="--reveal-delay: 140ms">
+              <span class="process-step__num tabular">3</span>
+              <h3 class="process-step__title">Показы и проверка</h3>
+              <p class="process-step__text">
+                Организую просмотры, проверяю документы, историю собственности, обременения и условия застройщика или продавца.
+              </p>
+            </li>
+            <li class="process-step" data-step="4" data-reveal style="--reveal-delay: 210ms">
+              <span class="process-step__num tabular">4</span>
+              <h3 class="process-step__title">Ипотека, торг и ДКП</h3>
+              <p class="process-step__text">
+                Согласовываю лучшие условия, помогаю с одобрением ипотеки, страховкой и подготовкой договора купли-продажи.
+              </p>
+            </li>
+            <li class="process-step" data-step="5" data-reveal style="--reveal-delay: 280ms">
+              <span class="process-step__num tabular">5</span>
+              <h3 class="process-step__title">Сделка и передача ключей</h3>
+              <p class="process-step__text">
+                Лично сопровождаю подписание, безопасные расчёты, регистрацию права собственности и подписание акта приёма-передачи.
+              </p>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- Full-Bleed Brand-Red Contacts & Consultation Block (Signature pn.ru red section) -->
+    <section class="contact-band" id="contacts">
+      <div class="container contact-grid">
+        <div data-reveal>
+          <h2 class="section-title">Свяжитесь напрямую</h2>
+          <p class="contact-lead">
+            Отвечаю лично — без колл-центров и передачи контакта другим агентам. Напишите в удобный мессенджер или позвоните, чтобы разобрать вашу ситуацию.
+          </p>
+
+          <div class="direct-phone-box">
+            <div>
+              <span class="direct-phone__label">Прямой телефон · Санкт-Петербург и ЛО</span>
+              <a href="tel:+79921249022" class="direct-phone__number tabular">+7 992 124-90-22</a>
+            </div>
+            <button type="button" class="btn btn--on-red-outline btn--sm" id="copyPhoneBtn" data-phone="+7 992 124-90-22">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" />
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              </svg>
+              Скопировать номер
+            </button>
+          </div>
+
+          <div class="contact-channels">
+            <a
+              href="https://t.me/+79921249022"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="channel-tile"
+            >
+              <span class="channel-tile__icon channel-tile__icon--tg" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M21.9 4.6c.3-1.2-.8-2.2-2-1.7L2.8 9.6c-1.2.5-1.1 2.2.1 2.6l4.4 1.4 1.7 5.3c.3 1 1.6 1.3 2.3.5l2.5-2.6 4.6 3.4c.9.7 2.2.2 2.4-.9l2.1-14.7ZM9.7 13.4l8.1-5.2-6.4 6.7-.3 2.7-1.4-4.2Z" />
+                </svg>
+              </span>
+              <span>
+                <span class="channel-tile__title">Telegram</span>
+                <span class="channel-tile__sub">Написать в мессенджер</span>
+              </span>
+            </a>
+
+            <a
+              href="https://wa.me/79921249022?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%2C%20%D0%95%D0%B2%D0%B3%D0%B5%D0%BD%D0%B8%D1%8F!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%BE%D0%B1%D1%81%D1%83%D0%B4%D0%B8%D1%82%D1%8C%20%D0%B2%D0%BE%D0%BF%D1%80%D0%BE%D1%81%20%D0%BF%D0%BE%20%D0%BD%D0%B5%D0%B4%D0%B2%D0%B8%D0%B6%D0%B8%D0%BC%D0%BE%D1%81%D1%82%D0%B8."
+              target="_blank"
+              rel="noopener noreferrer"
+              class="channel-tile"
+            >
+              <span class="channel-tile__icon channel-tile__icon--wa" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12.04 2C6.54 2 2.08 6.46 2.08 11.96c0 1.93.55 3.81 1.6 5.42L2 22l4.76-1.56a9.9 9.9 0 0 0 5.28 1.51c5.5 0 9.96-4.46 9.96-9.96C22 6.46 17.54 2 12.04 2Zm5.8 14.08c-.24.68-1.41 1.3-1.95 1.38-.51.08-1.15.11-1.85-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.3-5.06-4.5-.15-.2-1.21-1.61-1.21-3.07 0-1.46.76-2.18 1.03-2.48.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.24.58.83 2.03.9 2.18.08.15.13.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.39-.45.52-.15.15-.3.31-.13.61.18.3.78 1.29 1.68 2.09 1.15 1.03 2.13 1.35 2.43 1.5.3.15.48.13.66-.08.18-.2.76-.88.96-1.18.2-.3.4-.25.67-.15.27.1 1.72.81 2.01.96.3.15.5.22.57.34.08.13.08.73-.17 1.41Z" />
+                </svg>
+              </span>
+              <span>
+                <span class="channel-tile__title">WhatsApp</span>
+                <span class="channel-tile__sub">Быстрый ответ в чате</span>
+              </span>
+            </a>
+
+            <a
+              href="https://agencies.domclick.ru/agent/17272184"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="channel-tile"
+            >
+              <span class="channel-tile__icon channel-tile__icon--dc" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 10.5 12 3l9 7.5" />
+                  <path d="M6 9.5V20h12V9.5" />
+                  <path d="m9.5 14 2 2 3.5-3.5" />
+                </svg>
+              </span>
+              <span>
+                <span class="channel-tile__title">Профиль на Домклик</span>
+                <span class="channel-tile__sub">Рейтинг 5,0 · 15 сделок/год</span>
+              </span>
+            </a>
+
+            <a
+              href="https://www.avito.ru/brands/f4e15c75b1a8ec0bf5187af35655e05f"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="channel-tile"
+            >
+              <span class="channel-tile__icon channel-tile__icon--avito" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                  <circle cx="8.5" cy="9" r="3.2" />
+                  <circle cx="16.2" cy="8.2" r="2.2" />
+                  <circle cx="15.4" cy="15.6" r="3.6" />
+                  <circle cx="7.4" cy="16.2" r="2" />
+                </svg>
+              </span>
+              <span>
+                <span class="channel-tile__title">Профиль на Авито</span>
+                <span class="channel-tile__sub">Рейтинг 5,0 · с 2014 года</span>
+              </span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Quick Message Builder (Sends directly to WhatsApp / Telegram with formatted brief) -->
+        <div class="composer-card" data-reveal style="--reveal-delay: 120ms">
+          <h3 class="composer-card__title">Быстрый запрос на консультацию</h3>
+          <p class="composer-card__sub">
+            Заполните пару строк — сообщение сразу откроется в вашем мессенджере в готовом виде.
+          </p>
+
+          <form class="composer-form" id="composerForm">
+            <div class="field">
+              <label for="clientName">Ваше имя</label>
+              <input id="clientName" name="name" type="text" placeholder="Например, Алексей" autocomplete="given-name" />
+            </div>
+
+            <div class="field">
+              <label for="clientTask">Что нужно сделать</label>
+              <select id="clientTask" name="task">
+                <option value="Подобрать квартиру в новостройке (СПб / ЛО)">Подобрать квартиру в новостройке (СПб / ЛО)</option>
+                <option value="Продать квартиру на вторичном рынке">Продать квартиру на вторичном рынке</option>
+                <option value="Купить квартиру на вторичном рынке">Купить квартиру на вторичном рынке</option>
+                <option value="Одобрить ипотеку / рассчитать программу">Одобрить ипотеку / рассчитать программу</option>
+                <option value="Оформить ипотечное страхование">Оформить ипотечное страхование</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="clientNote">Район, бюджет или комментарий (по желанию)</label>
+              <textarea id="clientNote" name="note" placeholder="Например: 2-комн. квартира в Московском районе или Пушкине, ипотека"></textarea>
+            </div>
+
+            <div class="composer-actions">
+              <button type="button" class="btn btn--primary" id="sendToTelegram">
+                Отправить в Telegram
+              </button>
+              <button type="button" class="btn btn--surface" id="sendToWhatsapp">
+                Отправить в WhatsApp
+              </button>
+            </div>
+            <p class="composer-note">
+              Откроется выбранный мессенджер с готовым текстом обращения — без спама и звонков от сторонних сервисов.
+            </p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dynamic Reviews Section (Loaded from Domclick & Avito feed at bottom of page) -->
+    <section class="section" id="reviews">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <div>
+            <h2 class="section-title">Отзывы клиентов с Домклик и Авито</h2>
+            <p class="section-desc">
+              Отзывы подгружаются из ленты профилей Евгении на Домклик (клиенты СберБанка) и Авито со ссылками на оригиналы.
+            </p>
+          </div>
+        </div>
+
+        <!-- Platform Rating Summary Cards -->
+        <div class="reviews-summary-bar" data-reveal>
+          <a
+            href="https://agencies.domclick.ru/agent/17272184/reviews"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="platform-score-card"
+          >
+            <div class="platform-score-card__left">
+              <span class="platform-score-card__num tabular" id="dcScore">5,0</span>
+              <div>
+                <div class="platform-score-card__stars" aria-label="Оценка 5 из 5">
+                  <svg viewBox="0 0 16 16" fill="currentColor"><path d="m8 1.3 2 4.1 4.5.7-3.3 3.2.8 4.5L8 11.7l-4 2.1.8-4.5L1.5 6.1 6 5.4l2-4.1Z" /></svg>
+                  <svg viewBox="0 0 16 16" fill="currentColor"><path d="m8 1.3 2 4.1 4.5.7-3.3 3.2.8 4.5L8 11.7l-4 2.1.8-4.5L1.5 6.1 6 5.4l2-4.1Z" /></svg>
+                  <svg viewBox="0 0 16 16" fill="currentColor"><path d="m8 1.3 2 4.1 4.5.7-3.3 3.2.8 4.5L8 11.7l-4 2.1.8-4.5L1.5 6.1 6 5.4l2-4.1Z" /></svg>
+                  <svg viewBox="0 0 16 16" fill="currentColor"><path d="m8 1.3 2 4.1 4.5.7-3.3 3.2.8 4.5L8 11.7l-4 2.1.8-4.5L1.5 6.1 6 5.4l2-4.1Z" /></svg>
+                  <svg viewBox="0 0 16 16" fill="currentColor"><path d="m8 1.3 2 4.1 4.5.7-3.3 3.2.8 4.5L8 11.7l-4 2.1.8-4.5L1.5 6.1 6 5.4l2-4.1Z" /></svg>
+                </div>
+                <div class="platform-score-card__name">Домклик</div>
+                <div class="platform-score-card__meta" id="dcMeta">Отзывы клиентов СберБанка · 15 сделок за 12 мес.</div>
+              </div>
+            </div>
+            <span class="platform-score-card__ext">
+              Открыть
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 11 11 5M6 5h5v5" /></svg>
+            </span>
+          </a>
+
+          <a
+            href="https://www.avito.ru/brands/f4e15c75b1a8ec0bf5187af35655e05f"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="platform-score-card"
+          >
+            <div class="platform-score-card__left">
+              <span class="platform-score-card__num tabular" id="avitoScore">5,0</span>
+              <div>
+                <div class="platform-score-card__stars" aria-label="Оценка 5 из 5">
+                  <svg viewBox="0 0 16 16" fill="currentColor"><path d="m8 1.3 2 4.1 4.5.7-3.3 3.2.8 4.5L8 11.7l-4 2.1.8-4.5L1.5 6.1 6 5.4l2-4.1Z" /></svg>
+                  <svg viewBox="0 0 16 16" fill="currentColor"><path d="m8 1.3 2 4.1 4.5.7-3.3 3.2.8 4.5L8 11.7l-4 2.1.8-4.5L1.5 6.1 6 5.4l2-4.1Z" /></svg>
+                  <svg viewBox="0 0 16 16" fill="currentColor"><path d="m8 1.3 2 4.1 4.5.7-3.3 3.2.8 4.5L8 11.7l-4 2.1.8-4.5L1.5 6.1 6 5.4l2-4.1Z" /></svg>
+                  <svg viewBox="0 0 16 16" fill="currentColor"><path d="m8 1.3 2 4.1 4.5.7-3.3 3.2.8 4.5L8 11.7l-4 2.1.8-4.5L1.5 6.1 6 5.4l2-4.1Z" /></svg>
+                  <svg viewBox="0 0 16 16" fill="currentColor"><path d="m8 1.3 2 4.1 4.5.7-3.3 3.2.8 4.5L8 11.7l-4 2.1.8-4.5L1.5 6.1 6 5.4l2-4.1Z" /></svg>
+                </div>
+                <div class="platform-score-card__name">Авито</div>
+                <div class="platform-score-card__meta" id="avitoMeta">12 оценок 5★ · Данные подтверждены · с 2014 года</div>
+              </div>
+            </div>
+            <span class="platform-score-card__ext">
+              Открыть
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 11 11 5M6 5h5v5" /></svg>
+            </span>
+          </a>
+        </div>
+
+        <!-- Source Filter & Live Sync Indicator -->
+        <div class="reviews-controls" data-reveal>
+          <div class="filter-tabs" role="tablist" aria-label="Фильтр отзывов по площадке" id="reviewFilters">
+            <button type="button" class="filter-tab is-active" role="tab" aria-selected="true" data-source="all">
+              Все площадки
+            </button>
+            <button type="button" class="filter-tab" role="tab" aria-selected="false" data-source="domclick">
+              Домклик
+            </button>
+            <button type="button" class="filter-tab" role="tab" aria-selected="false" data-source="avito">
+              Авито
+            </button>
+          </div>
+
+          <div class="sync-status" id="reviewsSyncStatus" aria-live="polite">
+            <span class="sync-dot" aria-hidden="true"></span>
+            <span>Загрузка отзывов с Домклик и Авито…</span>
+          </div>
+        </div>
+
+        <!-- Dynamic Reviews Container -->
+        <div class="reviews-grid" id="reviewsGrid" aria-live="polite">
+          <div class="review-skeleton" aria-hidden="true"></div>
+          <div class="review-skeleton" aria-hidden="true"></div>
+          <div class="review-skeleton" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer (pn.ru light architectural footer) -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div>
+          <a href="#top" class="brand-lockup">
+            <span class="brand-mark" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <path d="M3 19V5H11V19H8.3V7.7H5.7V19H3Z" fill="#FFFFFF" />
+                <path d="M13 19V5H15.7V10.6H18.3V5H21V19H18.3V13.2H15.7V19H13Z" fill="#FFFFFF" />
+              </svg>
+            </span>
+            <span class="brand-wordmark">
+              <span>Петербургская</span>
+              <span>Недвижимость</span>
+            </span>
+          </a>
+          <p class="footer-brand-note">
+            Евгения Васильева — риелтор и сертифицированный ипотечный брокер. Санкт-Петербург и Ленинградская область.
+          </p>
+        </div>
+
+        <div class="footer-cols">
+          <div class="footer-col">
+            <div class="footer-col__title">Навигация</div>
+            <ul>
+              <li><a href="#services">Услуги</a></li>
+              <li><a href="#objects">Объекты</a></li>
+              <li><a href="#process">Этапы сделки</a></li>
+              <li><a href="#reviews">Отзывы</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <div class="footer-col__title">Связь</div>
+            <ul>
+              <li><a href="tel:+79921249022" class="tabular">+7 992 124-90-22</a></li>
+              <li><a href="https://t.me/+79921249022" target="_blank" rel="noopener noreferrer">Telegram</a></li>
+              <li><a href="https://wa.me/79921249022" target="_blank" rel="noopener noreferrer">WhatsApp</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <div class="footer-col__title">Площадки</div>
+            <ul>
+              <li><a href="https://agencies.domclick.ru/agent/17272184" target="_blank" rel="noopener noreferrer">Домклик</a></li>
+              <li><a href="https://www.avito.ru/brands/f4e15c75b1a8ec0bf5187af35655e05f" target="_blank" rel="noopener noreferrer">Авито</a></li>
+              <li><a href="https://pn.ru" target="_blank" rel="noopener noreferrer">Сайт агентства pn.ru</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 Евгения Васильева · Агентство «Петербургская Недвижимость»</span>
+        <span>Санкт-Петербург и Ленинградская область</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating Quick-Contact Dock -->
+  <aside class="quick-dock" id="quickDock" aria-label="Быстрая связь">
+    <a href="https://t.me/+79921249022" target="_blank" rel="noopener noreferrer" class="quick-dock__btn quick-dock__btn--tg">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M21.9 4.6c.3-1.2-.8-2.2-2-1.7L2.8 9.6c-1.2.5-1.1 2.2.1 2.6l4.4 1.4 1.7 5.3c.3 1 1.6 1.3 2.3.5l2.5-2.6 4.6 3.4c.9.7 2.2.2 2.4-.9l2.1-14.7ZM9.7 13.4l8.1-5.2-6.4 6.7-.3 2.7-1.4-4.2Z" />
+      </svg>
+      Telegram
+    </a>
+    <a href="https://wa.me/79921249022" target="_blank" rel="noopener noreferrer" class="quick-dock__btn quick-dock__btn--wa">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12.04 2C6.54 2 2.08 6.46 2.08 11.96c0 1.93.55 3.81 1.6 5.42L2 22l4.76-1.56a9.9 9.9 0 0 0 5.28 1.51c5.5 0 9.96-4.46 9.96-9.96C22 6.46 17.54 2 12.04 2Zm5.8 14.08c-.24.68-1.41 1.3-1.95 1.38-.51.08-1.15.11-1.85-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.3-5.06-4.5-.15-.2-1.21-1.61-1.21-3.07 0-1.46.76-2.18 1.03-2.48.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.24.58.83 2.03.9 2.18.08.15.13.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.39-.45.52-.15.15-.3.31-.13.61.18.3.78 1.29 1.68 2.09 1.15 1.03 2.13 1.35 2.43 1.5.3.15.48.13.66-.08.18-.2.76-.88.96-1.18.2-.3.4-.25.67-.15.27.1 1.72.81 2.01.96.3.15.5.22.57.34.08.13.08.73-.17 1.41Z" />
+      </svg>
+      WhatsApp
+    </a>
+    <a href="tel:+79921249022" class="quick-dock__btn quick-dock__btn--call">
+      Позвонить
+    </a>
+  </aside>
+
+  <div class="copy-toast" id="copyToast" role="status" aria-live="polite">
+    Номер +7 992 124-90-22 скопирован
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

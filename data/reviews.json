@@ -1,0 +1,84 @@
+{
+  "updatedAt": "2026-12-01T13:12:00Z",
+  "agent": {
+    "name": "Евгения Васильева",
+    "agency": "Петербургская Недвижимость",
+    "city": "Санкт-Петербург и Ленинградская область",
+    "phone": "+7 992 124-90-22",
+    "phoneRaw": "+79921249022",
+    "telegram": "https://t.me/+79921249022",
+    "whatsapp": "https://wa.me/79921249022",
+    "domclickUrl": "https://agencies.domclick.ru/agent/17272184",
+    "domclickReviewsUrl": "https://agencies.domclick.ru/agent/17272184/reviews",
+    "avitoUrl": "https://www.avito.ru/brands/f4e15c75b1a8ec0bf5187af35655e05f"
+  },
+  "platforms": {
+    "domclick": {
+      "name": "Домклик",
+      "rating": 5.0,
+      "reviewCount": 2,
+      "dealsLast12Months": 15,
+      "experience": "5 лет 8 мес. на Домклик",
+      "badge": "Отзывы клиентов СберБанка",
+      "url": "https://agencies.domclick.ru/agent/17272184/reviews"
+    },
+    "avito": {
+      "name": "Авито",
+      "rating": 5.0,
+      "reviewCount": 12,
+      "since": "На Авито с марта 2014",
+      "badge": "Данные подтверждены",
+      "url": "https://www.avito.ru/brands/f4e15c75b1a8ec0bf5187af35655e05f"
+    }
+  },
+  "reviews": [
+    {
+      "id": "domclick-2026-06-02",
+      "source": "domclick",
+      "sourceLabel": "Домклик",
+      "author": "Ирина В.",
+      "rating": 5,
+      "date": "2 июня 2026",
+      "dealInfo": "Подтверждённая сделка от 27 мая 2026",
+      "text": "Супер профессионал! Благодарю за помощь! Спасла сделку!",
+      "reply": {
+        "author": "Евгения Васильева",
+        "date": "5 июня 2026",
+        "text": "Спасибо за отзыв, Ирина!"
+      },
+      "sourceUrl": "https://agencies.domclick.ru/agent/17272184/reviews"
+    },
+    {
+      "id": "domclick-2025-09-26",
+      "source": "domclick",
+      "sourceLabel": "Домклик",
+      "author": "Викторя О.",
+      "rating": 5,
+      "date": "26 сентября 2025",
+      "dealInfo": "Подтверждённая сделка от 23 сентября 2025",
+      "text": "От всей души хочу поблагодарить риелтора Евгению Васильевну за профессионализм, качественную работу, за душевное отношение и отзывчивость, за выдержку, оперативность, полное сопровождение сделки. Большое спасибо Вам за душевность, искреннее участие и понимание.",
+      "reply": {
+        "author": "Евгения Васильева",
+        "date": "19 октября 2025",
+        "text": "Благодарю, Викторя, за такой тёплый отзыв! Рада быть причастной к такому радостному для вашей семьи событию. Обнимаю вас!"
+      },
+      "sourceUrl": "https://agencies.domclick.ru/agent/17272184/reviews"
+    },
+    {
+      "id": "avito-realty-svetlana",
+      "source": "avito",
+      "sourceLabel": "Авито",
+      "author": "Светлана",
+      "rating": 5,
+      "date": "27 января",
+      "dealInfo": "Недвижимость приобретена · Сделка на вторичном рынке",
+      "text": "Прекрасный риэлтор, высший профессионал. Рекомендую всем. Благодарю за прекрасную сделку.",
+      "reply": {
+        "author": "Евгения Васильева",
+        "date": "27 января",
+        "text": "Светлана, благодарю за отзыв! И мне очень приятно было сотрудничать с супер профессионалом."
+      },
+      "sourceUrl": "https://www.avito.ru/brands/f4e15c75b1a8ec0bf5187af35655e05f"
+    }
+  ]
+}
