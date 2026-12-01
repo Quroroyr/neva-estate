@@ -4,3 +4,6 @@ desktop.ini
 *.log
 .vscode/
 .idea/
+api/config.php
+api/.sessions/
+

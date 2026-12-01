@@ -11,6 +11,7 @@
     phoneDigits: '79921249022',
     telegramBase: 'https://t.me/+79921249022',
     whatsappBase: 'https://wa.me/79921249022',
+    siteDataUrl: 'data/site.json',
     reviewsFeedUrl: 'data/reviews.json',
     // Опционально: URL вашего serverless-прокси, возвращающего JSON в формате data/reviews.json
     liveReviewsApiUrl: '',
@@ -356,10 +357,9 @@
       });
     }
 
-    // Object region filter
+    // Object region filter (queries live cards so dynamic hydration works seamlessly)
     const filterWrap = document.getElementById('objectFilters');
-    const cards = Array.from(document.querySelectorAll('#objectsGrid .object-card'));
-    if (filterWrap && cards.length) {
+    if (filterWrap) {
       const buttons = Array.from(filterWrap.querySelectorAll('.filter-tab'));
       buttons.forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -370,6 +370,7 @@
             b.setAttribute('aria-selected', String(active));
           });
 
+          const cards = Array.from(document.querySelectorAll('#objectsGrid .object-card'));
           cards.forEach((card) => {
             const match = region === 'all' || card.dataset.region === region;
             card.classList.toggle('is-hidden', !match);
@@ -606,6 +607,136 @@
   }
 
   /* --------------------------------------------------------------------------
+     6. Dynamic Site Content Hydration (data/site.json — editable via /admin.html)
+     -------------------------------------------------------------------------- */
+  async function initSiteDataHydration() {
+    try {
+      const res = await fetch(SITE_CONFIG.siteDataUrl, { cache: 'no-cache' });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!data) return;
+
+      const p = data.profile;
+      if (p) {
+        if (p.phoneDisplay) SITE_CONFIG.phoneDisplay = p.phoneDisplay;
+        if (p.phoneDigits) SITE_CONFIG.phoneDigits = p.phoneDigits;
+        if (p.telegramUrl) SITE_CONFIG.telegramBase = p.telegramUrl.split('?')[0];
+        if (p.whatsappUrl) SITE_CONFIG.whatsappBase = p.whatsappUrl.split('?')[0];
+
+        const portraitImg = document.querySelector('#portraitFrame img');
+        if (portraitImg && p.portrait) {
+          portraitImg.src = p.portrait;
+        }
+
+        const heroLead = document.querySelector('.hero-lead');
+        if (heroLead && p.heroLead) {
+          heroLead.textContent = p.heroLead;
+        }
+
+        const copyBtn = document.getElementById('copyPhoneBtn');
+        if (copyBtn && p.phoneDisplay) {
+          copyBtn.dataset.phone = p.phoneDisplay;
+        }
+
+        if (p.phoneDigits && p.phoneDisplay) {
+          const telHref = `tel:+${p.phoneDigits}`;
+          document.querySelectorAll('a[href^="tel:"]').forEach((a) => {
+            a.href = telHref;
+            const numSpan = a.querySelector('.header-phone__num');
+            if (numSpan) {
+              numSpan.textContent = p.phoneDisplay;
+            } else if (/^\+?\d/.test(a.textContent.trim())) {
+              a.textContent = p.phoneDisplay;
+            }
+          });
+        }
+
+        if (p.telegramUrl) {
+          document.querySelectorAll('a[href^="https://t.me/"]').forEach((a) => {
+            if (a.id !== 'goalTelegramBtn') a.href = p.telegramUrl;
+          });
+        }
+
+        if (p.whatsappUrl) {
+          document.querySelectorAll('a[href^="https://wa.me/"]').forEach((a) => {
+            if (a.id !== 'goalWhatsappBtn' && !a.closest('#objectsGrid')) {
+              const qIdx = a.href.indexOf('?');
+              const qs = qIdx !== -1 ? a.href.slice(qIdx) : '';
+              a.href = `${SITE_CONFIG.whatsappBase}${qs}`;
+            }
+          });
+        }
+
+        const activeGoalTab = document.querySelector('#goalTabs .goal-tab.is-active');
+        if (activeGoalTab) activeGoalTab.click();
+      }
+
+      if (Array.isArray(data.objects) && data.objects.length > 0) {
+        const grid = document.getElementById('objectsGrid');
+        if (grid) {
+          const activeFilterBtn = document.querySelector('#objectFilters .filter-tab.is-active');
+          const activeRegion = activeFilterBtn?.dataset.filter || 'all';
+
+          grid.innerHTML = data.objects
+            .map((obj) => {
+              const hiddenClass = activeRegion !== 'all' && obj.region !== activeRegion ? ' is-hidden' : '';
+              const mediaClass = obj.isFloorplan ? 'object-card__media object-card__media--plan' : 'object-card__media';
+              const waHref = buildWhatsappLink(
+                obj.inquiryText || `Здравствуйте! Интересует объект: ${obj.specs} (${obj.address}).`
+              );
+              const badgeHtml = obj.badge ? `<span class="object-card__badge">${escapeHtml(obj.badge)}</span>` : '';
+              const linkHtml = obj.listingUrl
+                ? `
+                  <a href="${escapeHtml(obj.listingUrl)}" target="_blank" rel="noopener noreferrer" class="object-link">
+                    ${escapeHtml(obj.listingLabel || 'Смотреть объявление')}
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 11 11 5M6 5h5v5" /></svg>
+                  </a>
+                `
+                : '<span></span>';
+
+              return `
+                <article class="object-card${hiddenClass}" data-region="${escapeHtml(obj.region || 'spb')}">
+                  <div class="${mediaClass}">
+                    <img
+                      src="${escapeHtml(obj.image || 'assets/obj-belgradskaya.jpg')}"
+                      alt="${escapeHtml(obj.specs || 'Объект недвижимости')}"
+                      loading="lazy"
+                      width="640"
+                      height="400"
+                    />
+                    ${badgeHtml}
+                  </div>
+                  <div class="object-card__body">
+                    <div class="object-card__price-row">
+                      <span class="object-card__price tabular">${escapeHtml(obj.price || '')}</span>
+                      <span class="object-card__ppm tabular">${escapeHtml(obj.ppm || '')}</span>
+                    </div>
+                    <h3 class="object-card__specs tabular">${escapeHtml(obj.specs || '')}</h3>
+                    <p class="object-card__address">
+                      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                        <path d="M8 1.5a4.5 4.5 0 0 0-4.5 4.5c0 3.3 4.5 8.5 4.5 8.5s4.5-5.2 4.5-8.5A4.5 4.5 0 0 0 8 1.5Zm0 6.2a1.7 1.7 0 1 1 0-3.4 1.7 1.7 0 0 1 0 3.4Z" />
+                      </svg>
+                      ${escapeHtml(obj.address || '')}
+                    </p>
+                    <div class="object-card__footer">
+                      ${linkHtml}
+                      <a href="${escapeHtml(waHref)}" target="_blank" rel="noopener noreferrer" class="btn btn--surface btn--sm">
+                        Уточнить детали
+                      </a>
+                    </div>
+                  </div>
+                </article>
+              `;
+            })
+            .join('');
+        }
+      }
+    } catch {
+      // При открытии напрямую через file:// остаётся статическая HTML-разметка
+    }
+  }
+
+  /* --------------------------------------------------------------------------
      Bootstrap
      -------------------------------------------------------------------------- */
   document.addEventListener('DOMContentLoaded', () => {
@@ -613,6 +744,7 @@
     initScrollChoreography();
     initGoalSwitcher();
     initInteractiveControls();
+    initSiteDataHydration();
     initReviewsLoader();
   });
 })();

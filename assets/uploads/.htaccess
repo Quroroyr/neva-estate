@@ -1,0 +1,8 @@
+# Запрет выполнения скриптов в папке загруженных изображений
+Options -ExecCGI -Indexes
+<IfModule mod_php.c>
+  php_flag engine off
+</IfModule>
+<FilesMatch "\.(php|phtml|php3|php4|php5|phar|cgi|pl|py|sh)$">
+  Require all denied
+</FilesMatch>

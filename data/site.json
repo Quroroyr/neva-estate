@@ -1,0 +1,83 @@
+{
+  "updatedAt": "2026-12-01T13:55:00Z",
+  "profile": {
+    "name": "Евгения Васильева",
+    "agency": "Петербургская Недвижимость",
+    "city": "Санкт-Петербург и ЛО",
+    "heroLead": "Риелтор и сертифицированный ипотечный брокер агентства «Петербургская Недвижимость». Подбираю новостройки в СПб и ЛО, сопровождаю покупку и продажу на вторичном рынке, помогаю с одобрением ипотеки и страхованием сделки.",
+    "portrait": "assets/portrait.png",
+    "phoneDisplay": "+7 992 124-90-22",
+    "phoneDigits": "79921249022",
+    "telegramUrl": "https://t.me/+79921249022",
+    "whatsappUrl": "https://wa.me/79921249022",
+    "domclickUrl": "https://agencies.domclick.ru/agent/17272184",
+    "avitoUrl": "https://www.avito.ru/brands/f4e15c75b1a8ec0bf5187af35655e05f",
+    "baseTariff": "80 000 ₽",
+    "metrics": {
+      "deals": "15",
+      "dealsLabel": "сделок за последние 12 мес. на Домклик",
+      "rating": "5,0",
+      "ratingLabel": "рейтинг на Домклик и Авито",
+      "experience": "5+ лет",
+      "experienceLabel": "подтверждённой практики на Домклик"
+    }
+  },
+  "objects": [
+    {
+      "id": "obj-belgradskaya",
+      "price": "23 150 000 ₽",
+      "ppm": "267 013 ₽/м²",
+      "specs": "3-комн. квартира · 86,7 м² · 10/12 эт.",
+      "address": "Санкт-Петербург, Купчино, Белградская ул., 26 к7",
+      "region": "spb",
+      "badge": "Домклик · Авито",
+      "image": "assets/obj-belgradskaya.jpg",
+      "isFloorplan": false,
+      "listingUrl": "https://domclick.ru/card/sale__flat__2082316860",
+      "listingLabel": "Смотреть на Домклик",
+      "inquiryText": "Здравствуйте! Интересует 3-комн. квартира 86,7 м² на Белградской 26 к7."
+    },
+    {
+      "id": "obj-yukki",
+      "price": "17 500 000 ₽",
+      "ppm": "228 758 ₽/м²",
+      "specs": "Квартира · 76,5 м² · 2/3 эт.",
+      "address": "Ленинградская область, Всеволожский р-н, д. Юкки, Тенистая ул., 5",
+      "region": "lo",
+      "badge": "Планировка · Росреестр",
+      "image": "assets/obj-yukki.jpg",
+      "isFloorplan": true,
+      "listingUrl": "https://domclick.ru/card/sale__flat__2082551032",
+      "listingLabel": "Смотреть на Домклик",
+      "inquiryText": "Здравствуйте! Интересует квартира 76,5 м² в Юкках (Тенистая 5)."
+    },
+    {
+      "id": "obj-kubinskaya",
+      "price": "13 000 000 ₽",
+      "ppm": "329 114 ₽/м²",
+      "specs": "1-комн. квартира · 39,5 м² · 10 эт.",
+      "address": "Санкт-Петербург, Новоизмайловское, Кубинская ул., 82 к3 ст1",
+      "region": "spb",
+      "badge": "Домклик",
+      "image": "assets/obj-kubinskaya.jpg",
+      "isFloorplan": false,
+      "listingUrl": "https://domclick.ru/card/sale__flat__2081696212",
+      "listingLabel": "Смотреть на Домклик",
+      "inquiryText": "Здравствуйте! Интересует 1-комн. квартира 39,5 м² на Кубинской 82."
+    },
+    {
+      "id": "obj-pushkin",
+      "price": "8 190 000 ₽",
+      "ppm": "187 844 ₽/м²",
+      "specs": "2-комн. квартира · 43,6 м² · 3/5 эт.",
+      "address": "Санкт-Петербург, г. Пушкин, Ленинградская ул., 53",
+      "region": "lo",
+      "badge": "Домклик · Авито",
+      "image": "assets/obj-pushkin.jpg",
+      "isFloorplan": false,
+      "listingUrl": "https://www.avito.ru/sankt-peterburg_pushkin/kvartiry/2-k._kvartira_436_m_35_et._8503005729",
+      "listingLabel": "Смотреть на Авито",
+      "inquiryText": "Здравствуйте! Интересует 2-комн. квартира 43,6 м² в Пушкине."
+    }
+  ]
+}

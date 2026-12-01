@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Управление сайтом — Neva Estate</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Onest:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    body {
+      background-color: var(--pn-surface);
+      min-height: 100vh;
+    }
+
+    .admin-header {
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      background-color: var(--pn-bg);
+      border-bottom: 1px solid var(--pn-border);
+    }
+
+    .admin-header__inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 68px;
+    }
+
+    .admin-header__right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .admin-main {
+      padding: 32px 0 64px;
+    }
+
+    /* Login Box */
+    .login-wrap {
+      max-width: 440px;
+      margin: 48px auto;
+      background-color: var(--pn-bg);
+      border: 1px solid var(--pn-border);
+      border-radius: var(--radius-frame);
+      padding: 32px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .login-title {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .login-sub {
+      font-size: 14px;
+      color: var(--pn-ink-secondary);
+      line-height: 1.5;
+    }
+
+    .notice {
+      padding: 12px 14px;
+      border-radius: var(--radius-control);
+      font-size: 13px;
+      line-height: 1.5;
+      border: 1px solid var(--pn-border);
+      background-color: var(--pn-surface);
+      color: var(--pn-ink-secondary);
+    }
+
+    .notice--error {
+      background-color: var(--pn-red-tint);
+      border-color: var(--pn-red-border);
+      color: var(--pn-red-hover);
+    }
+
+    .notice--ok {
+      background-color: var(--platform-domclick-bg);
+      border-color: #B8E6CD;
+      color: #0B6E3B;
+    }
+
+    /* Tabs */
+    .admin-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .admin-panel {
+      display: none;
+      gap: 20px;
+    }
+
+    .admin-panel.is-active {
+      display: grid;
+    }
+
+    .admin-card {
+      background-color: var(--pn-bg);
+      border: 1px solid var(--pn-border);
+      border-radius: var(--radius-frame);
+      padding: 24px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .admin-card__head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--pn-border);
+    }
+
+    .admin-card__title {
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 700;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    /* Upload Dropzone & Preview */
+    .media-row {
+      display: grid;
+      grid-template-columns: 200px minmax(0, 1fr);
+      gap: 18px;
+      align-items: center;
+    }
+
+    .media-preview {
+      width: 200px;
+      height: 136px;
+      border-radius: var(--radius-control);
+      border: 1px solid var(--pn-border);
+      background-color: var(--pn-surface);
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+    }
+
+    .media-preview--portrait {
+      width: 150px;
+      height: 165px;
+    }
+
+    .media-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .media-preview--plan img {
+      object-fit: contain;
+      padding: 8px;
+      background-color: var(--pn-bg);
+    }
+
+    .upload-controls {
+      display: grid;
+      gap: 10px;
+      align-content: start;
+    }
+
+    .upload-label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 42px;
+      padding: 0 16px;
+      border-radius: var(--radius-control);
+      border: 1px dashed var(--pn-border-strong);
+      background-color: var(--pn-surface);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      width: fit-content;
+      transition: border-color var(--dur-fast), background-color var(--dur-fast), color var(--dur-fast);
+    }
+
+    .upload-label:hover {
+      border-color: var(--pn-red);
+      background-color: var(--pn-red-tint);
+      color: var(--pn-red);
+    }
+
+    .upload-label input[type="file"] {
+      display: none;
+    }
+
+    .checkbox-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: var(--pn-ink);
+      cursor: pointer;
+    }
+
+    .checkbox-row input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--pn-red);
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn--danger {
+      background-color: var(--pn-red-tint);
+      color: var(--pn-red);
+    }
+
+    .btn--danger:hover {
+      background-color: var(--pn-red);
+      color: var(--pn-on-red);
+    }
+
+    .sticky-save {
+      position: sticky;
+      bottom: 16px;
+      z-index: 80;
+      margin-top: 24px;
+      padding: 14px 20px;
+      background-color: var(--pn-bg);
+      border: 1px solid var(--pn-border-strong);
+      border-radius: var(--radius-frame);
+      box-shadow: 0 12px 32px rgba(21, 21, 21, 0.12);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .save-status {
+      font-size: 14px;
+      color: var(--pn-ink-secondary);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 720px) {
+      .form-grid-2,
+      .media-row {
+        grid-template-columns: 1fr;
+      }
+
+      .media-preview {
+        width: 100%;
+        height: 180px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="admin-header">
+    <div class="container admin-header__inner">
+      <a href="index.html" class="brand-lockup">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M3 19V5H11V19H8.3V7.7H5.7V19H3Z" fill="#FFFFFF" />
+            <path d="M13 19V5H15.7V10.6H18.3V5H21V19H18.3V13.2H15.7V19H13Z" fill="#FFFFFF" />
+          </svg>
+        </span>
+        <span class="brand-wordmark">
+          <span>Управление сайтом</span>
+          <span style="font-weight: 500; font-size: 12px; color: var(--pn-ink-muted);">Панель администратора</span>
+        </span>
+      </a>
+
+      <div class="admin-header__right">
+        <a href="index.html" target="_blank" rel="noopener noreferrer" class="btn btn--surface btn--sm">
+          Открыть сайт ↗
+        </a>
+        <button type="button" class="btn btn--white btn--sm hidden" id="logoutBtn">
+          Выйти
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container admin-main">
+    <!-- Login View -->
+    <section class="login-wrap" id="loginView">
+      <div>
+        <h1 class="login-title">Вход в админку</h1>
+        <p class="login-sub">
+          Загрузка фотографий квартир, смена портрета, контактов и отзывов — без редактирования кода.
+        </p>
+      </div>
+
+      <div class="notice hidden" id="loginNotice"></div>
+
+      <form id="loginForm" class="composer-form" style="margin-top: 0;">
+        <div class="field">
+          <label for="adminPassword">Пароль администратора</label>
+          <input
+            id="adminPassword"
+            type="password"
+            autocomplete="current-password"
+            placeholder="Введите пароль"
+            required
+          />
+        </div>
+        <button type="submit" class="btn btn--primary" id="loginSubmit">Войти</button>
+      </form>
+    </section>
+
+    <!-- Dashboard View -->
+    <section class="hidden" id="dashboardView">
+      <div class="notice hidden" id="modeBanner" style="margin-bottom: 18px;"></div>
+
+      <div class="admin-bar">
+        <div class="filter-tabs" role="tablist" id="adminTabs">
+          <button type="button" class="filter-tab is-active" role="tab" data-tab="objects">
+            Объекты и фото
+          </button>
+          <button type="button" class="filter-tab" role="tab" data-tab="profile">
+            Портрет и контакты
+          </button>
+          <button type="button" class="filter-tab" role="tab" data-tab="reviews">
+            Отзывы
+          </button>
+        </div>
+
+        <button type="button" class="btn btn--primary btn--sm" id="addObjectBtn">
+          + Добавить квартиру
+        </button>
+      </div>
+
+      <!-- Tab 1: Objects -->
+      <div class="admin-panel is-active" data-panel="objects" id="objectsPanel"></div>
+
+      <!-- Tab 2: Profile & Contacts -->
+      <div class="admin-panel" data-panel="profile" id="profilePanel">
+        <div class="admin-card">
+          <div class="admin-card__head">
+            <h2 class="admin-card__title">Портрет и основные данные</h2>
+          </div>
+
+          <div class="media-row">
+            <div class="media-preview media-preview--portrait">
+              <img id="portraitPreview" src="assets/portrait.png" alt="Портрет" />
+            </div>
+            <div class="upload-controls">
+              <label class="upload-label">
+                Загрузить новый портрет (JPG / PNG / WebP)
+                <input type="file" id="portraitUpload" accept="image/jpeg,image/png,image/webp" />
+              </label>
+              <div class="field">
+                <label for="profilePortraitPath">Текущий путь к файлу</label>
+                <input id="profilePortraitPath" type="text" readonly />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="profilePhoneDisplay">Телефон (как отображается)</label>
+              <input id="profilePhoneDisplay" type="text" placeholder="+7 992 124-90-22" />
+            </div>
+            <div class="field">
+              <label for="profilePhoneDigits">Телефон (только цифры, без +)</label>
+              <input id="profilePhoneDigits" type="text" placeholder="79921249022" />
+            </div>
+            <div class="field">
+              <label for="profileTelegram">Ссылка на Telegram</label>
+              <input id="profileTelegram" type="url" placeholder="https://t.me/username" />
+            </div>
+            <div class="field">
+              <label for="profileWhatsapp">Ссылка на WhatsApp</label>
+              <input id="profileWhatsapp" type="url" placeholder="https://wa.me/79921249022" />
+            </div>
+            <div class="field">
+              <label for="profileDomclick">Профиль на Домклик</label>
+              <input id="profileDomclick" type="url" />
+            </div>
+            <div class="field">
+              <label for="profileAvito">Профиль на Авито</label>
+              <input id="profileAvito" type="url" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="profileHeroLead">Описание на первом экране</label>
+            <textarea id="profileHeroLead"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3: Reviews -->
+      <div class="admin-panel" data-panel="reviews" id="reviewsPanel"></div>
+
+      <!-- Sticky Save Bar -->
+      <div class="sticky-save">
+        <span class="save-status" id="saveStatus">Изменения вступают в силу сразу после сохранения.</span>
+        <div class="card-actions">
+          <button type="button" class="btn btn--primary" id="saveAllBtn">Сохранить на сайт</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="admin.js" defer></script>
+</body>
+</html>
