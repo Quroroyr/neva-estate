@@ -4,40 +4,65 @@
   let apiEndpoint = '/api/admin';
   let siteData = null;
   let reviewsData = null;
+  let isDirty = false;
 
-  const loginView = document.getElementById('loginView');
-  const dashboardView = document.getElementById('dashboardView');
+  const loginGate = document.getElementById('loginGate');
+  const editorApp = document.getElementById('editorApp');
   const loginForm = document.getElementById('loginForm');
   const loginNotice = document.getElementById('loginNotice');
-  const modeBanner = document.getElementById('modeBanner');
-  const logoutBtn = document.getElementById('logoutBtn');
-  const objectsPanel = document.getElementById('objectsPanel');
-  const reviewsPanel = document.getElementById('reviewsPanel');
-  const addObjectBtn = document.getElementById('addObjectBtn');
+  const editorStatus = document.getElementById('editorStatus');
   const saveAllBtn = document.getElementById('saveAllBtn');
-  const saveStatus = document.getElementById('saveStatus');
+  const logoutBtn = document.getElementById('logoutBtn');
+  const servicesLedger = document.getElementById('servicesLedger');
+  const objectsGrid = document.getElementById('objectsGrid');
+  const processStepsList = document.getElementById('processStepsList');
+  const reviewsGrid = document.getElementById('reviewsGrid');
 
-  function setNotice(el, text, type = '') {
-    if (!el) return;
-    if (!text) {
-      el.classList.add('hidden');
-      return;
-    }
-    el.textContent = text;
-    el.className = `notice${type ? ` notice--${type}` : ''}`;
+  function setStatus(text, state = '') {
+    if (!editorStatus) return;
+    editorStatus.textContent = text;
+    editorStatus.className = `editor-status${state ? ` is-${state}` : ''}`;
   }
 
-  function escapeAttr(str) {
+  function markDirty() {
+    isDirty = true;
+    setStatus('Есть несохранённые изменения', 'dirty');
+  }
+
+  function setNotice(text, type = '') {
+    if (!loginNotice) return;
+    if (!text) {
+      loginNotice.classList.add('hidden');
+      return;
+    }
+    loginNotice.textContent = text;
+    loginNotice.className = `notice${type ? ` notice--${type}` : ''}`;
+  }
+
+  function escapeHtml(str) {
     return String(str ?? '')
       .replace(/&/g, '&amp;')
-      .replace(/"/g, '&quot;')
       .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;');
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function getByPath(obj, pathStr) {
+    return pathStr.split('.').reduce((acc, k) => (acc ? acc[k] : undefined), obj);
+  }
+
+  function setByPath(obj, pathStr, value) {
+    const keys = pathStr.split('.');
+    let cur = obj;
+    for (let i = 0; i < keys.length - 1; i++) {
+      if (!cur[keys[i]] || typeof cur[keys[i]] !== 'object') cur[keys[i]] = {};
+      cur = cur[keys[i]];
+    }
+    cur[keys[keys.length - 1]] = value;
   }
 
   async function detectApi() {
-    const candidates = ['api/admin.php', '/api/admin'];
-    for (const base of candidates) {
+    for (const base of ['api/admin.php', '/api/admin']) {
       try {
         const res = await fetch(`${base}?action=status`, { credentials: 'same-origin', cache: 'no-store' });
         const ct = res.headers.get('content-type') || '';
@@ -49,7 +74,7 @@
           }
         }
       } catch {
-        // Try next backend
+        // try next
       }
     }
     return null;
@@ -75,113 +100,119 @@
   }
 
   /* --------------------------------------------------------------------------
-     Render Profile Tab
+     Hydrate Visual Page from Data
      -------------------------------------------------------------------------- */
-  function fillProfileForm() {
-    const p = siteData?.profile || {};
-    document.getElementById('portraitPreview').src = p.portrait || 'assets/portrait.png';
-    document.getElementById('profilePortraitPath').value = p.portrait || '';
-    document.getElementById('profilePhoneDisplay').value = p.phoneDisplay || '';
-    document.getElementById('profilePhoneDigits').value = p.phoneDigits || '';
-    document.getElementById('profileTelegram').value = p.telegramUrl || '';
-    document.getElementById('profileWhatsapp').value = p.whatsappUrl || '';
-    document.getElementById('profileDomclick').value = p.domclickUrl || '';
-    document.getElementById('profileAvito').value = p.avitoUrl || '';
-    document.getElementById('profileHeroLead').value = p.heroLead || '';
-  }
+  function hydrateStaticBindings() {
+    document.querySelectorAll('[data-bind]').forEach((el) => {
+      const val = getByPath(siteData, el.dataset.bind);
+      if (val !== undefined) el.textContent = String(val);
+    });
 
-  function collectProfileForm() {
-    const p = siteData.profile || {};
-    p.portrait = document.getElementById('profilePortraitPath').value.trim();
-    p.phoneDisplay = document.getElementById('profilePhoneDisplay').value.trim();
-    p.phoneDigits = document.getElementById('profilePhoneDigits').value.replace(/\D/g, '');
-    p.telegramUrl = document.getElementById('profileTelegram').value.trim();
-    p.whatsappUrl = document.getElementById('profileWhatsapp').value.trim();
-    p.domclickUrl = document.getElementById('profileDomclick').value.trim();
-    p.avitoUrl = document.getElementById('profileAvito').value.trim();
-    p.heroLead = document.getElementById('profileHeroLead').value.trim();
-    siteData.profile = p;
-  }
+    document.querySelectorAll('[data-input-bind]').forEach((input) => {
+      const val = getByPath(siteData, input.dataset.inputBind);
+      if (val !== undefined) input.value = String(val);
+    });
 
-  /* --------------------------------------------------------------------------
-     Render Objects Tab
-     -------------------------------------------------------------------------- */
-  function renderObjects() {
-    const list = siteData?.objects || [];
-    if (!list.length) {
-      objectsPanel.innerHTML =
-        '<div class="admin-card"><p style="color:var(--pn-ink-secondary)">Пока нет объектов. Нажмите «+ Добавить квартиру».</p></div>';
-      return;
+    const portraitImg = document.getElementById('portraitImg');
+    if (portraitImg && siteData.profile?.portrait) {
+      portraitImg.src = siteData.profile.portrait;
     }
 
-    objectsPanel.innerHTML = list
+    const headerPhone = document.getElementById('headerPhonePreview');
+    if (headerPhone && siteData.profile?.phoneDisplay) {
+      headerPhone.textContent = siteData.profile.phoneDisplay;
+    }
+  }
+
+  function renderServices() {
+    const list = siteData.services || [];
+    const icons = [
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-4h6v4"/></svg>',
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/></svg>',
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/><path d="M7 15h4"/></svg>',
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3 4 6.5v5.2c0 4.6 3.4 8.7 8 9.8 4.6-1.1 8-5.2 8-9.8V6.5L12 3Z"/><path d="m9 12 2 2 4-4"/></svg>',
+    ];
+
+    servicesLedger.innerHTML = list
+      .map(
+        (srv, idx) => `
+      <article class="service-cell" data-srv-idx="${idx}">
+        <div class="service-cell__icon" aria-hidden="true">${icons[idx % icons.length]}</div>
+        <h3 class="service-cell__title is-editable" contenteditable="true" data-srv-field="title">${escapeHtml(srv.title)}</h3>
+        <p class="service-cell__text is-editable" contenteditable="true" data-srv-field="text">${escapeHtml(srv.text)}</p>
+        <div class="service-cell__tags">
+          ${(srv.tags || []).map((t) => `<span class="service-tag">${escapeHtml(t)}</span>`).join('')}
+        </div>
+      </article>
+    `
+      )
+      .join('');
+  }
+
+  function renderProcessSteps() {
+    const steps = siteData.processSteps || [];
+    processStepsList.innerHTML = steps
+      .map(
+        (st, idx) => `
+      <li class="process-step is-reached" data-step-idx="${idx}">
+        <span class="process-step__num tabular">${idx + 1}</span>
+        <h3 class="process-step__title is-editable" contenteditable="true" data-step-field="title">${escapeHtml(st.title)}</h3>
+        <p class="process-step__text is-editable" contenteditable="true" data-step-field="text">${escapeHtml(st.text)}</p>
+      </li>
+    `
+      )
+      .join('');
+  }
+
+  function renderObjects() {
+    const list = siteData.objects || [];
+    objectsGrid.innerHTML = list
       .map(
         (obj, idx) => `
-      <article class="admin-card" data-obj-index="${idx}">
-        <div class="admin-card__head">
-          <h3 class="admin-card__title">Объект #${idx + 1} · ${escapeAttr(obj.specs || 'Новая квартира')}</h3>
-          <div class="card-actions">
-            <button type="button" class="btn btn--surface btn--sm" data-move="up" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''}>↑</button>
-            <button type="button" class="btn btn--surface btn--sm" data-move="down" data-idx="${idx}" ${idx === list.length - 1 ? 'disabled' : ''}>↓</button>
-            <button type="button" class="btn btn--danger btn--sm" data-delete-obj="${idx}">Удалить</button>
+      <article class="object-card" data-obj-idx="${idx}">
+        <div class="object-card__media${obj.isFloorplan ? ' object-card__media--plan' : ''}" data-obj-drop="${idx}">
+          <img src="${escapeHtml(obj.image || 'assets/obj-belgradskaya.jpg')}" alt="${escapeHtml(obj.specs || 'Квартира')}" />
+          <span class="object-card__badge is-editable" contenteditable="true" data-obj-field="badge">${escapeHtml(obj.badge || 'Домклик')}</span>
+
+          <div class="img-edit-controls">
+            <label class="img-edit-btn">
+              Заменить фото
+              <input type="file" accept="image/jpeg,image/png,image/webp" data-obj-upload="${idx}" />
+            </label>
+            <button type="button" class="img-edit-btn ${obj.isFloorplan ? 'img-edit-btn--active' : 'img-edit-btn--light'}" data-obj-plan="${idx}" title="Не обрезать планировку">
+              Планировка
+            </button>
+            <button type="button" class="img-edit-btn img-edit-btn--light" data-obj-move="up" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''} title="Выше">↑</button>
+            <button type="button" class="img-edit-btn img-edit-btn--light" data-obj-move="down" data-idx="${idx}" ${idx === list.length - 1 ? 'disabled' : ''} title="Ниже">↓</button>
+            <button type="button" class="img-edit-btn" data-obj-del="${idx}" title="Удалить квартиру">✕</button>
           </div>
         </div>
 
-        <div class="media-row">
-          <div class="media-preview${obj.isFloorplan ? ' media-preview--plan' : ''}">
-            <img src="${escapeAttr(obj.image || 'assets/obj-belgradskaya.jpg')}" alt="Фото объекта" />
+        <div class="object-card__body">
+          <div class="object-card__price-row">
+            <span class="object-card__price tabular is-editable" contenteditable="true" data-obj-field="price">${escapeHtml(obj.price || '0 ₽')}</span>
+            <span class="object-card__ppm tabular is-editable" contenteditable="true" data-obj-field="ppm">${escapeHtml(obj.ppm || '₽/м²')}</span>
           </div>
-          <div class="upload-controls">
-            <label class="upload-label">
-              Загрузить фото с устройства
-              <input type="file" accept="image/jpeg,image/png,image/webp" data-upload-obj="${idx}" />
-            </label>
-            <label class="checkbox-row">
-              <input type="checkbox" data-field="isFloorplan" ${obj.isFloorplan ? 'checked' : ''} />
-              Это планировка (показывать целиком на белом фоне, не обрезать)
-            </label>
-            <div class="field">
-              <label>Путь к фото</label>
-              <input type="text" data-field="image" value="${escapeAttr(obj.image)}" />
-            </div>
-          </div>
-        </div>
+          <h3 class="object-card__specs tabular is-editable" contenteditable="true" data-obj-field="specs">${escapeHtml(obj.specs || '')}</h3>
+          <p class="object-card__address">
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path d="M8 1.5a4.5 4.5 0 0 0-4.5 4.5c0 3.3 4.5 8.5 4.5 8.5s4.5-5.2 4.5-8.5A4.5 4.5 0 0 0 8 1.5Zm0 6.2a1.7 1.7 0 1 1 0-3.4 1.7 1.7 0 0 1 0 3.4Z" />
+            </svg>
+            <span class="is-editable" contenteditable="true" data-obj-field="address" style="flex:1;">${escapeHtml(obj.address || '')}</span>
+          </p>
 
-        <div class="form-grid-2">
-          <div class="field">
-            <label>Цена</label>
-            <input type="text" data-field="price" value="${escapeAttr(obj.price)}" placeholder="12 500 000 ₽" />
-          </div>
-          <div class="field">
-            <label>Цена за м²</label>
-            <input type="text" data-field="ppm" value="${escapeAttr(obj.ppm)}" placeholder="250 000 ₽/м²" />
-          </div>
-          <div class="field">
-            <label>Параметры (комнаты, площадь, этаж)</label>
-            <input type="text" data-field="specs" value="${escapeAttr(obj.specs)}" placeholder="2-комн. квартира · 54,2 м² · 7/14 эт." />
-          </div>
-          <div class="field">
-            <label>Регион для фильтра</label>
-            <select data-field="region">
+          <div class="card-meta-bar">
+            <select class="mini-select" data-obj-input="region" aria-label="Регион">
               <option value="spb" ${obj.region === 'spb' ? 'selected' : ''}>Санкт-Петербург</option>
               <option value="lo" ${obj.region === 'lo' ? 'selected' : ''}>Ленобласть и Пушкин</option>
             </select>
-          </div>
-          <div class="field">
-            <label>Адрес</label>
-            <input type="text" data-field="address" value="${escapeAttr(obj.address)}" placeholder="Санкт-Петербург, ул. ..." />
-          </div>
-          <div class="field">
-            <label>Бейдж на фото</label>
-            <input type="text" data-field="badge" value="${escapeAttr(obj.badge)}" placeholder="Домклик · Авито" />
-          </div>
-          <div class="field">
-            <label>Ссылка на объявление (Домклик / Авито)</label>
-            <input type="url" data-field="listingUrl" value="${escapeAttr(obj.listingUrl)}" placeholder="https://domclick.ru/card/..." />
-          </div>
-          <div class="field">
-            <label>Подпись ссылки</label>
-            <input type="text" data-field="listingLabel" value="${escapeAttr(obj.listingLabel || 'Смотреть на Домклик')}" />
+            <input
+              class="mini-input"
+              type="url"
+              data-obj-input="listingUrl"
+              value="${escapeHtml(obj.listingUrl || '')}"
+              placeholder="Ссылка на Домклик или Авито"
+            />
           </div>
         </div>
       </article>
@@ -190,315 +221,410 @@
       .join('');
   }
 
-  function syncObjectsFromDom() {
-    const cards = Array.from(objectsPanel.querySelectorAll('[data-obj-index]'));
-    siteData.objects = cards.map((card, i) => {
-      const existing = siteData.objects[i] || { id: `obj-${Date.now()}-${i}` };
-      const getVal = (name) => card.querySelector(`[data-field="${name}"]`)?.value?.trim() || '';
-      const isFloorplan = Boolean(card.querySelector('[data-field="isFloorplan"]')?.checked);
-      const specs = getVal('specs');
-      const address = getVal('address');
-      return {
-        ...existing,
-        image: getVal('image'),
-        isFloorplan,
-        price: getVal('price'),
-        ppm: getVal('ppm'),
-        specs,
-        region: getVal('region') || 'spb',
-        address,
-        badge: getVal('badge'),
-        listingUrl: getVal('listingUrl'),
-        listingLabel: getVal('listingLabel') || 'Смотреть на Домклик',
-        inquiryText: `Здравствуйте! Интересует объект: ${specs} (${address}).`,
-      };
-    });
-  }
-
-  /* --------------------------------------------------------------------------
-     Render Reviews Tab
-     -------------------------------------------------------------------------- */
   function renderReviews() {
-    const list = reviewsData?.reviews || [];
-    reviewsPanel.innerHTML =
-      `
-      <div style="display:flex; justify-content:flex-end;">
-        <button type="button" class="btn btn--primary btn--sm" id="addReviewBtn">+ Добавить отзыв</button>
-      </div>
-    ` +
-      list
-        .map(
-          (rev, idx) => `
-      <article class="admin-card" data-rev-index="${idx}">
-        <div class="admin-card__head">
-          <h3 class="admin-card__title">${escapeAttr(rev.author || 'Новый отзыв')} · ${escapeAttr(rev.sourceLabel || 'Домклик')}</h3>
-          <button type="button" class="btn btn--danger btn--sm" data-delete-rev="${idx}">Удалить</button>
-        </div>
+    const list = reviewsData.reviews || [];
+    const starSvg =
+      '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="m8 1.3 2 4.1 4.5.7-3.3 3.2.8 4.5L8 11.7l-4 2.1.8-4.5L1.5 6.1 6 5.4l2-4.1Z" /></svg>';
 
-        <div class="form-grid-2">
-          <div class="field">
-            <label>Автор</label>
-            <input type="text" data-rfield="author" value="${escapeAttr(rev.author)}" />
+    reviewsGrid.innerHTML = list
+      .map((rev, idx) => {
+        const badgeClass = rev.source === 'avito' ? 'source-badge--avito' : 'source-badge--domclick';
+        return `
+        <article class="review-card" data-rev-idx="${idx}">
+          <div class="review-card__top">
+            <div style="flex:1;">
+              <div class="review-card__author is-editable" contenteditable="true" data-rev-field="author">${escapeHtml(rev.author || 'Имя клиента')}</div>
+              <div class="review-card__date is-editable" contenteditable="true" data-rev-field="date">${escapeHtml(rev.date || 'Дата')}</div>
+            </div>
+            <span class="source-badge ${badgeClass}">${escapeHtml(rev.source === 'avito' ? 'Авито' : 'Домклик')}</span>
           </div>
-          <div class="field">
-            <label>Площадка</label>
-            <select data-rfield="source">
+
+          <div class="review-card__stars">${starSvg.repeat(5)}</div>
+
+          <div class="review-card__deal is-editable" contenteditable="true" data-rev-field="dealInfo">${escapeHtml(rev.dealInfo || 'Подтверждённая сделка')}</div>
+
+          <blockquote class="review-card__text is-editable" contenteditable="true" data-rev-field="text">${escapeHtml(rev.text || '')}</blockquote>
+
+          <div class="review-reply">
+            <div class="review-reply__head">
+              <span>Ответ риелтора</span>
+            </div>
+            <p class="is-editable" contenteditable="true" data-rev-field="replyText">${escapeHtml(rev.reply?.text || '')}</p>
+          </div>
+
+          <div class="review-card__admin-bar">
+            <select class="mini-select" style="max-width: 140px;" data-rev-source="${idx}" aria-label="Площадка">
               <option value="domclick" ${rev.source === 'domclick' ? 'selected' : ''}>Домклик</option>
               <option value="avito" ${rev.source === 'avito' ? 'selected' : ''}>Авито</option>
             </select>
+            <button type="button" class="btn btn--surface btn--sm" data-rev-del="${idx}" style="min-height: 34px; color: var(--pn-red);">
+              Удалить
+            </button>
           </div>
-          <div class="field">
-            <label>Дата отзыва</label>
-            <input type="text" data-rfield="date" value="${escapeAttr(rev.date)}" placeholder="15 мая 2026" />
-          </div>
-          <div class="field">
-            <label>Детали сделки</label>
-            <input type="text" data-rfield="dealInfo" value="${escapeAttr(rev.dealInfo)}" placeholder="Подтверждённая сделка" />
-          </div>
-        </div>
-
-        <div class="field">
-          <label>Текст отзыва</label>
-          <textarea data-rfield="text">${escapeAttr(rev.text)}</textarea>
-        </div>
-
-        <div class="field">
-          <label>Ответ риелтора (необязательно)</label>
-          <textarea data-rfield="replyText">${escapeAttr(rev.reply?.text || '')}</textarea>
-        </div>
-      </article>
-    `
-        )
-        .join('');
+        </article>
+      `;
+      })
+      .join('');
   }
 
-  function syncReviewsFromDom() {
-    const cards = Array.from(reviewsPanel.querySelectorAll('[data-rev-index]'));
-    reviewsData.reviews = cards.map((card, i) => {
+  /* --------------------------------------------------------------------------
+     Collect Live Edits Back Into JSON State
+     -------------------------------------------------------------------------- */
+  function syncAllFromPage() {
+    document.querySelectorAll('[data-bind]').forEach((el) => {
+      setByPath(siteData, el.dataset.bind, el.textContent.trim());
+    });
+
+    document.querySelectorAll('[data-input-bind]').forEach((input) => {
+      setByPath(siteData, input.dataset.inputBind, input.value.trim());
+    });
+
+    if (siteData.profile?.phoneDisplay) {
+      const digits = siteData.profile.phoneDisplay.replace(/\D/g, '');
+      if (digits.length >= 10) {
+        siteData.profile.phoneDigits = digits.startsWith('8') ? `7${digits.slice(1)}` : digits;
+      }
+    }
+
+    // Services
+    siteData.services = Array.from(servicesLedger.querySelectorAll('[data-srv-idx]')).map((el, i) => ({
+      ...(siteData.services[i] || {}),
+      title: el.querySelector('[data-srv-field="title"]')?.textContent.trim() || '',
+      text: el.querySelector('[data-srv-field="text"]')?.textContent.trim() || '',
+    }));
+
+    // Process steps
+    siteData.processSteps = Array.from(processStepsList.querySelectorAll('[data-step-idx]')).map((el, i) => ({
+      ...(siteData.processSteps[i] || {}),
+      title: el.querySelector('[data-step-field="title"]')?.textContent.trim() || '',
+      text: el.querySelector('[data-step-field="text"]')?.textContent.trim() || '',
+    }));
+
+    // Objects
+    siteData.objects = Array.from(objectsGrid.querySelectorAll('[data-obj-idx]')).map((card, i) => {
+      const prev = siteData.objects[i] || { id: `obj-${Date.now()}-${i}` };
+      const getTxt = (f) => card.querySelector(`[data-obj-field="${f}"]`)?.textContent.trim() || '';
+      const region = card.querySelector('[data-obj-input="region"]')?.value || 'spb';
+      const listingUrl = card.querySelector('[data-obj-input="listingUrl"]')?.value.trim() || '';
+      const specs = getTxt('specs');
+      const address = getTxt('address');
+      const isAvito = listingUrl.includes('avito.ru');
+
+      return {
+        ...prev,
+        badge: getTxt('badge'),
+        price: getTxt('price'),
+        ppm: getTxt('ppm'),
+        specs,
+        address,
+        region,
+        listingUrl,
+        listingLabel: isAvito ? 'Смотреть на Авито' : 'Смотреть на Домклик',
+        inquiryText: `Здравствуйте! Интересует объект: ${specs} (${address}).`,
+      };
+    });
+
+    // Reviews
+    reviewsData.reviews = Array.from(reviewsGrid.querySelectorAll('[data-rev-idx]')).map((card, i) => {
       const prev = reviewsData.reviews[i] || { id: `rev-${Date.now()}-${i}` };
-      const getVal = (name) => card.querySelector(`[data-rfield="${name}"]`)?.value?.trim() || '';
-      const source = getVal('source') === 'avito' ? 'avito' : 'domclick';
-      const replyText = getVal('replyText');
+      const getTxt = (f) => card.querySelector(`[data-rev-field="${f}"]`)?.textContent.trim() || '';
+      const source = card.querySelector('[data-rev-source]')?.value === 'avito' ? 'avito' : 'domclick';
+      const replyText = getTxt('replyText');
+
       return {
         ...prev,
         source,
         sourceLabel: source === 'avito' ? 'Авито' : 'Домклик',
-        author: getVal('author'),
+        author: getTxt('author'),
+        date: getTxt('date'),
+        dealInfo: getTxt('dealInfo'),
+        text: getTxt('text'),
         rating: 5,
-        date: getVal('date'),
-        dealInfo: getVal('dealInfo'),
-        text: getVal('text'),
         reply: replyText
           ? {
-              author: siteData?.profile?.name || 'Евгения Васильева',
+              author: siteData.profile?.name || 'Евгения Васильева',
               date: prev.reply?.date || '',
               text: replyText,
             }
           : null,
         sourceUrl:
           source === 'avito'
-            ? siteData?.profile?.avitoUrl || 'https://www.avito.ru/brands/f4e15c75b1a8ec0bf5187af35655e05f'
-            : `${siteData?.profile?.domclickUrl || 'https://agencies.domclick.ru/agent/17272184'}/reviews`,
+            ? siteData.profile?.avitoUrl || 'https://www.avito.ru/brands/f4e15c75b1a8ec0bf5187af35655e05f'
+            : `${(siteData.profile?.domclickUrl || 'https://agencies.domclick.ru/agent/17272184').replace(/\/$/, '')}/reviews`,
       };
     });
   }
 
-  /* --------------------------------------------------------------------------
-     Load Dashboard & Wire Events
-     -------------------------------------------------------------------------- */
-  async function enterDashboard(statusInfo) {
-    const loaded = await apiCall('load');
-    siteData = loaded.site;
-    reviewsData = loaded.reviews;
-
-    loginView.classList.add('hidden');
-    dashboardView.classList.remove('hidden');
-    logoutBtn.classList.remove('hidden');
-
-    if (statusInfo?.localMode) {
-      setNotice(
-        modeBanner,
-        'Локальный режим (Node.js). После переноса на PHP-хостинг задайте свой пароль в файле api/config.php.'
-      );
+  async function saveEverything() {
+    syncAllFromPage();
+    saveAllBtn.disabled = true;
+    setStatus('Сохраняем изменения…');
+    try {
+      await apiCall('save-site', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(siteData),
+      });
+      await apiCall('save-reviews', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(reviewsData),
+      });
+      isDirty = false;
+      setStatus('Опубликовано на сайте!', 'ok');
+    } catch (err) {
+      setStatus(`Ошибка: ${err.message}`, 'dirty');
+    } finally {
+      saveAllBtn.disabled = false;
     }
-
-    fillProfileForm();
-    renderObjects();
-    renderReviews();
   }
 
-  function initEvents() {
-    // Tabs
-    const tabBtns = Array.from(document.querySelectorAll('#adminTabs .filter-tab'));
-    const panels = Array.from(document.querySelectorAll('.admin-panel'));
-    tabBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const target = btn.dataset.tab;
-        tabBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
-        panels.forEach((p) => p.classList.toggle('is-active', p.dataset.panel === target));
-        addObjectBtn.classList.toggle('hidden', target !== 'objects');
-      });
+  /* --------------------------------------------------------------------------
+     Wire Interactive Editor Listeners
+     -------------------------------------------------------------------------- */
+  function wireEditorEvents() {
+    // Strip rich formatting on paste in contenteditable
+    editorApp.addEventListener('paste', (e) => {
+      if (!e.target.closest('[contenteditable="true"]')) return;
+      e.preventDefault();
+      const plain = (e.clipboardData || window.clipboardData).getData('text/plain');
+      document.execCommand('insertText', false, plain);
     });
 
-    // Portrait upload
-    const portraitUpload = document.getElementById('portraitUpload');
-    portraitUpload.addEventListener('change', async (e) => {
-      const file = e.target.files?.[0];
+    // Track edits live
+    editorApp.addEventListener('input', (e) => {
+      if (e.target.id === 'editablePhone') {
+        const hp = document.getElementById('headerPhonePreview');
+        if (hp) hp.textContent = e.target.textContent.trim();
+      }
+      if (e.target.closest('[contenteditable="true"], input, select')) {
+        markDirty();
+      }
+    });
+
+    // Ctrl+S / Cmd+S shortcut
+    window.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && !editorApp.classList.contains('hidden')) {
+        e.preventDefault();
+        saveEverything();
+      }
+    });
+
+    // Portrait file upload + drag-and-drop
+    const portraitInput = document.getElementById('portraitFileInput');
+    const portraitZone = document.getElementById('portraitDropZone');
+
+    async function handlePortraitFile(file) {
       if (!file) return;
-      saveStatus.textContent = 'Загружаем портрет…';
+      setStatus('Загружаем портрет…');
       try {
         const uploadedPath = await uploadImageFile(file);
-        document.getElementById('portraitPreview').src = uploadedPath;
-        document.getElementById('profilePortraitPath').value = uploadedPath;
-        saveStatus.textContent = 'Портрет загружен. Нажмите «Сохранить на сайт», чтобы применить.';
+        siteData.profile.portrait = uploadedPath;
+        document.getElementById('portraitImg').src = uploadedPath;
+        markDirty();
+        setStatus('Портрет загружен — нажмите «Сохранить на сайт»', 'dirty');
       } catch (err) {
-        saveStatus.textContent = `Ошибка загрузки: ${err.message}`;
+        setStatus(`Ошибка фото: ${err.message}`, 'dirty');
       }
+    }
+
+    portraitInput.addEventListener('change', (e) => {
+      handlePortraitFile(e.target.files?.[0]);
       e.target.value = '';
     });
 
-    // Add object
-    addObjectBtn.addEventListener('click', () => {
-      syncObjectsFromDom();
+    portraitZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      portraitZone.classList.add('drop-active');
+    });
+    portraitZone.addEventListener('dragleave', () => portraitZone.classList.remove('drop-active'));
+    portraitZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      portraitZone.classList.remove('drop-active');
+      handlePortraitFile(e.dataTransfer?.files?.[0]);
+    });
+
+    // Add new object
+    document.getElementById('addObjectBtn').addEventListener('click', () => {
+      syncAllFromPage();
       siteData.objects.unshift({
         id: `obj-${Date.now()}`,
-        price: '',
-        ppm: '',
-        specs: '2-комн. квартира · 55 м² · 5/12 эт.',
-        address: 'Санкт-Петербург, ',
+        price: '12 500 000 ₽',
+        ppm: '220 000 ₽/м²',
+        specs: '2-комн. квартира · 56,8 м² · 7/14 эт.',
+        address: 'Санкт-Петербург, укажите адрес',
         region: 'spb',
         badge: 'Домклик',
         image: 'assets/obj-belgradskaya.jpg',
         isFloorplan: false,
         listingUrl: '',
         listingLabel: 'Смотреть на Домклик',
-        inquiryText: '',
       });
       renderObjects();
-      saveStatus.textContent = 'Добавлена карточка объекта — загрузите фото, заполните поля и сохраните.';
+      markDirty();
     });
 
-    // Objects panel delegation (upload, move, delete, plan toggle)
-    objectsPanel.addEventListener('change', async (e) => {
-      const uploadInput = e.target.closest('input[data-upload-obj]');
-      if (uploadInput) {
-        const idx = Number(uploadInput.dataset.uploadObj);
-        const file = uploadInput.files?.[0];
-        if (!file) return;
-        syncObjectsFromDom();
-        saveStatus.textContent = 'Загружаем фотографию…';
-        try {
-          const uploadedPath = await uploadImageFile(file);
-          siteData.objects[idx].image = uploadedPath;
-          renderObjects();
-          saveStatus.textContent = 'Фото загружено! Нажмите «Сохранить на сайт».';
-        } catch (err) {
-          saveStatus.textContent = `Ошибка загрузки: ${err.message}`;
-        }
-        return;
-      }
-
-      if (e.target.matches('input[data-field="isFloorplan"]')) {
-        const card = e.target.closest('[data-obj-index]');
-        const preview = card?.querySelector('.media-preview');
-        if (preview) preview.classList.toggle('media-preview--plan', e.target.checked);
-      }
-    });
-
-    objectsPanel.addEventListener('click', (e) => {
-      const delBtn = e.target.closest('[data-delete-obj]');
-      if (delBtn) {
-        syncObjectsFromDom();
-        siteData.objects.splice(Number(delBtn.dataset.deleteObj), 1);
+    // Objects upload / drag-and-drop / plan toggle / reorder / delete
+    async function handleObjectImage(idx, file) {
+      if (!file) return;
+      syncAllFromPage();
+      setStatus('Загружаем фото объекта…');
+      try {
+        const uploadedPath = await uploadImageFile(file);
+        siteData.objects[idx].image = uploadedPath;
         renderObjects();
+        markDirty();
+        setStatus('Фото загружено — нажмите «Сохранить на сайт»', 'dirty');
+      } catch (err) {
+        setStatus(`Ошибка фото: ${err.message}`, 'dirty');
+      }
+    }
+
+    objectsGrid.addEventListener('change', (e) => {
+      const up = e.target.closest('input[data-obj-upload]');
+      if (up) {
+        handleObjectImage(Number(up.dataset.objUpload), up.files?.[0]);
+        up.value = '';
+      }
+    });
+
+    objectsGrid.addEventListener('dragover', (e) => {
+      const zone = e.target.closest('[data-obj-drop]');
+      if (!zone) return;
+      e.preventDefault();
+      zone.classList.add('drop-active');
+    });
+
+    objectsGrid.addEventListener('dragleave', (e) => {
+      const zone = e.target.closest('[data-obj-drop]');
+      if (zone) zone.classList.remove('drop-active');
+    });
+
+    objectsGrid.addEventListener('drop', (e) => {
+      const zone = e.target.closest('[data-obj-drop]');
+      if (!zone) return;
+      e.preventDefault();
+      zone.classList.remove('drop-active');
+      handleObjectImage(Number(zone.dataset.objDrop), e.dataTransfer?.files?.[0]);
+    });
+
+    objectsGrid.addEventListener('click', (e) => {
+      const planBtn = e.target.closest('[data-obj-plan]');
+      if (planBtn) {
+        syncAllFromPage();
+        const idx = Number(planBtn.dataset.objPlan);
+        siteData.objects[idx].isFloorplan = !siteData.objects[idx].isFloorplan;
+        renderObjects();
+        markDirty();
         return;
       }
-      const moveBtn = e.target.closest('[data-move]');
+
+      const moveBtn = e.target.closest('[data-obj-move]');
       if (moveBtn) {
-        syncObjectsFromDom();
+        syncAllFromPage();
         const idx = Number(moveBtn.dataset.idx);
-        const dir = moveBtn.dataset.move === 'up' ? -1 : 1;
-        const target = idx + dir;
+        const target = idx + (moveBtn.dataset.objMove === 'up' ? -1 : 1);
         if (target >= 0 && target < siteData.objects.length) {
           const [item] = siteData.objects.splice(idx, 1);
           siteData.objects.splice(target, 0, item);
           renderObjects();
+          markDirty();
         }
-      }
-    });
-
-    // Reviews panel delegation
-    reviewsPanel.addEventListener('click', (e) => {
-      if (e.target.id === 'addReviewBtn') {
-        syncReviewsFromDom();
-        reviewsData.reviews.unshift({
-          id: `rev-${Date.now()}`,
-          source: 'domclick',
-          sourceLabel: 'Домклик',
-          author: '',
-          rating: 5,
-          date: '',
-          dealInfo: 'Подтверждённая сделка',
-          text: '',
-          reply: null,
-          sourceUrl: 'https://agencies.domclick.ru/agent/17272184/reviews',
-        });
-        renderReviews();
         return;
       }
-      const delRev = e.target.closest('[data-delete-rev]');
-      if (delRev) {
-        syncReviewsFromDom();
-        reviewsData.reviews.splice(Number(delRev.dataset.deleteRev), 1);
+
+      const delBtn = e.target.closest('[data-obj-del]');
+      if (delBtn) {
+        syncAllFromPage();
+        siteData.objects.splice(Number(delBtn.dataset.objDel), 1);
+        renderObjects();
+        markDirty();
+      }
+    });
+
+    // Add / edit / delete reviews
+    document.getElementById('addReviewBtn').addEventListener('click', () => {
+      syncAllFromPage();
+      reviewsData.reviews.unshift({
+        id: `rev-${Date.now()}`,
+        source: 'domclick',
+        sourceLabel: 'Домклик',
+        author: 'Имя клиента',
+        rating: 5,
+        date: 'Сегодня',
+        dealInfo: 'Подтверждённая сделка',
+        text: 'Напишите здесь текст отзыва клиента…',
+        reply: {
+          author: siteData.profile?.name || 'Евгения Васильева',
+          date: '',
+          text: 'Спасибо за отзыв!',
+        },
+        sourceUrl: 'https://agencies.domclick.ru/agent/17272184/reviews',
+      });
+      renderReviews();
+      markDirty();
+    });
+
+    reviewsGrid.addEventListener('change', (e) => {
+      const sel = e.target.closest('[data-rev-source]');
+      if (sel) {
+        syncAllFromPage();
         renderReviews();
+        markDirty();
       }
     });
 
-    // Save all
-    saveAllBtn.addEventListener('click', async () => {
-      collectProfileForm();
-      syncObjectsFromDom();
-      syncReviewsFromDom();
-
-      saveAllBtn.disabled = true;
-      saveStatus.textContent = 'Сохраняем изменения…';
-      try {
-        await apiCall('save-site', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(siteData),
-        });
-        await apiCall('save-reviews', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(reviewsData),
-        });
-        saveStatus.textContent = 'Сохранено! Откройте главную страницу и обновите её.';
-      } catch (err) {
-        saveStatus.textContent = `Ошибка сохранения: ${err.message}`;
-      } finally {
-        saveAllBtn.disabled = false;
+    reviewsGrid.addEventListener('click', (e) => {
+      const del = e.target.closest('[data-rev-del]');
+      if (del) {
+        syncAllFromPage();
+        reviewsData.reviews.splice(Number(del.dataset.revDel), 1);
+        renderReviews();
+        markDirty();
       }
     });
 
-    // Logout
+    // Save & Logout
+    saveAllBtn.addEventListener('click', saveEverything);
     logoutBtn.addEventListener('click', async () => {
       await apiCall('logout', { method: 'POST' }).catch(() => {});
       window.location.reload();
     });
+
+    window.addEventListener('beforeunload', (e) => {
+      if (isDirty) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+  }
+
+  async function openEditor() {
+    const loaded = await apiCall('load');
+    siteData = loaded.site;
+    reviewsData = loaded.reviews;
+
+    loginGate.classList.add('hidden');
+    editorApp.classList.remove('hidden');
+
+    hydrateStaticBindings();
+    renderServices();
+    renderObjects();
+    renderProcessSteps();
+    renderReviews();
+    setStatus('Готово к редактированию');
   }
 
   /* --------------------------------------------------------------------------
      Bootstrap
      -------------------------------------------------------------------------- */
   document.addEventListener('DOMContentLoaded', async () => {
-    initEvents();
+    wireEditorEvents();
 
     const status = await detectApi();
     if (!status) {
       setNotice(
-        loginNotice,
-        'Сервер админки недоступен (на статическом GitHub Pages загрузка файлов не работает). Запустите локально через node scripts/serve.mjs или перенесите сайт на обычный PHP-хостинг.',
+        'Сервер редактора недоступен (на статическом GitHub Pages сохранение файлов отключено). Запустите локально через node scripts/serve.mjs или загрузите сайт на PHP-хостинг.',
         'error'
       );
       document.getElementById('loginSubmit').disabled = true;
@@ -507,31 +633,30 @@
 
     if (!status.configured) {
       setNotice(
-        loginNotice,
-        'Чтобы включить админку на хостинге, скопируйте api/config.example.php в api/config.php и укажите там пароль.',
+        'Чтобы включить редактор на хостинге, скопируйте api/config.example.php в api/config.php и задайте там пароль.',
         'error'
       );
     } else if (status.localMode) {
-      setNotice(loginNotice, 'Локальный режим предпросмотра: пароль по умолчанию — neva2026');
+      setNotice('Локальный предпросмотр: пароль по умолчанию — neva2026');
     }
 
     if (status.authenticated) {
-      await enterDashboard(status);
+      await openEditor();
     }
 
     loginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const password = document.getElementById('adminPassword').value;
-      setNotice(loginNotice, '');
+      setNotice('');
       try {
         await apiCall('login', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ password }),
         });
-        await enterDashboard(status);
+        await openEditor();
       } catch (err) {
-        setNotice(loginNotice, err.message, 'error');
+        setNotice(err.message, 'error');
       }
     });
   });

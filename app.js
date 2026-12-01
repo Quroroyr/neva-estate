@@ -628,9 +628,49 @@
           portraitImg.src = p.portrait;
         }
 
+        const heroTitle = document.querySelector('.hero-title');
+        if (heroTitle && p.heroTitlePrefix && p.heroTitleMain && p.heroTitleAccent) {
+          heroTitle.innerHTML = `${escapeHtml(p.heroTitlePrefix)}<br />${escapeHtml(p.heroTitleMain)} <span class="hero-title__accent">${escapeHtml(p.heroTitleAccent)}</span>`;
+        }
+
         const heroLead = document.querySelector('.hero-lead');
         if (heroLead && p.heroLead) {
           heroLead.textContent = p.heroLead;
+        }
+
+        const capName = document.querySelector('.portrait-caption__name');
+        if (capName && p.name) capName.textContent = p.name;
+        const capRole = document.querySelector('.portrait-caption__role');
+        if (capRole && p.portraitRole) capRole.textContent = p.portraitRole;
+
+        const baseTariffEl = document.querySelector('.included-trigger__meta strong');
+        if (baseTariffEl && p.baseTariff) baseTariffEl.textContent = p.baseTariff;
+
+        const contactHeading = document.querySelector('#contacts .section-title');
+        if (contactHeading && p.contactHeading) contactHeading.textContent = p.contactHeading;
+        const contactLead = document.querySelector('.contact-lead');
+        if (contactLead && p.contactLead) contactLead.textContent = p.contactLead;
+
+        if (p.metrics) {
+          const metricEls = document.querySelectorAll('.hero-metric');
+          if (metricEls[0]) {
+            const v = metricEls[0].querySelector('.hero-metric__val');
+            const l = metricEls[0].querySelector('.hero-metric__label');
+            if (v && p.metrics.deals) v.textContent = p.metrics.deals;
+            if (l && p.metrics.dealsLabel) l.textContent = p.metrics.dealsLabel;
+          }
+          if (metricEls[1]) {
+            const v = metricEls[1].querySelector('[data-count-to]');
+            const l = metricEls[1].querySelector('.hero-metric__label');
+            if (v && p.metrics.rating) v.textContent = p.metrics.rating;
+            if (l && p.metrics.ratingLabel) l.textContent = p.metrics.ratingLabel;
+          }
+          if (metricEls[2]) {
+            const v = metricEls[2].querySelector('.hero-metric__val');
+            const l = metricEls[2].querySelector('.hero-metric__label');
+            if (v && p.metrics.experience) v.textContent = p.metrics.experience;
+            if (l && p.metrics.experienceLabel) l.textContent = p.metrics.experienceLabel;
+          }
         }
 
         const copyBtn = document.getElementById('copyPhoneBtn');
@@ -667,8 +707,44 @@
           });
         }
 
+        if (p.domclickUrl) {
+          document.querySelectorAll('a[href^="https://agencies.domclick.ru/"]').forEach((a) => {
+            a.href = a.href.endsWith('/reviews') ? `${p.domclickUrl.replace(/\/$/, '')}/reviews` : p.domclickUrl;
+          });
+        }
+
+        if (p.avitoUrl) {
+          document.querySelectorAll('a[href^="https://www.avito.ru/brands/"]').forEach((a) => {
+            a.href = p.avitoUrl;
+          });
+        }
+
         const activeGoalTab = document.querySelector('#goalTabs .goal-tab.is-active');
         if (activeGoalTab) activeGoalTab.click();
+      }
+
+      if (Array.isArray(data.services)) {
+        const cells = document.querySelectorAll('#services .service-cell');
+        data.services.forEach((srv, idx) => {
+          const cell = cells[idx];
+          if (!cell) return;
+          const t = cell.querySelector('.service-cell__title');
+          const d = cell.querySelector('.service-cell__text');
+          if (t && srv.title) t.textContent = srv.title;
+          if (d && srv.text) d.textContent = srv.text;
+        });
+      }
+
+      if (Array.isArray(data.processSteps)) {
+        const steps = document.querySelectorAll('#process .process-step');
+        data.processSteps.forEach((st, idx) => {
+          const el = steps[idx];
+          if (!el) return;
+          const t = el.querySelector('.process-step__title');
+          const d = el.querySelector('.process-step__text');
+          if (t && st.title) t.textContent = st.title;
+          if (d && st.text) d.textContent = st.text;
+        });
       }
 
       if (Array.isArray(data.objects) && data.objects.length > 0) {

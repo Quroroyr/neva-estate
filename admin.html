@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>Управление сайтом — Neva Estate</title>
+  <title>Редактор сайта — Neva Estate</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -13,42 +13,99 @@
   />
   <link rel="stylesheet" href="styles.css" />
   <style>
-    body {
-      background-color: var(--pn-surface);
-      min-height: 100vh;
-    }
-
-    .admin-header {
+    /* Visual Editor Overlay Chrome */
+    .editor-bar {
       position: sticky;
       top: 0;
-      z-index: 90;
-      background-color: var(--pn-bg);
-      border-bottom: 1px solid var(--pn-border);
+      z-index: 200;
+      background-color: #151515;
+      color: #FFFFFF;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
     }
 
-    .admin-header__inner {
+    .editor-bar__inner {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      min-height: 68px;
+      gap: 12px 20px;
+      min-height: 58px;
+      padding: 8px 0;
     }
 
-    .admin-header__right {
+    .editor-bar__left {
       display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 16px;
+    }
+
+    .editor-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 10px;
+      border-radius: 4px;
+      background-color: rgba(226, 34, 28, 0.2);
+      border: 1px solid rgba(226, 34, 28, 0.55);
+      font-size: 12px;
+      font-weight: 600;
+      color: #FFFFFF;
+    }
+
+    .editor-pill__dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: #FF3B30;
+    }
+
+    .editor-hint {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .editor-bar__right {
+      display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 10px;
-      flex-wrap: wrap;
     }
 
-    .admin-main {
-      padding: 32px 0 64px;
+    .editor-status {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.8);
     }
 
-    /* Login Box */
-    .login-wrap {
-      max-width: 440px;
-      margin: 48px auto;
+    .editor-status.is-dirty {
+      color: #FFD166;
+    }
+
+    .editor-status.is-ok {
+      color: #6CE5A3;
+    }
+
+    .btn--dark-ghost {
+      background-color: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .btn--dark-ghost:hover {
+      background-color: rgba(255, 255, 255, 0.18);
+    }
+
+    /* Login Gate */
+    .login-gate {
+      min-height: 100vh;
+      background-color: var(--pn-surface);
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .login-card {
+      width: min(100%, 440px);
       background-color: var(--pn-bg);
       border: 1px solid var(--pn-border);
       border-radius: var(--radius-frame);
@@ -57,14 +114,14 @@
       gap: 18px;
     }
 
-    .login-title {
+    .login-card__title {
       font-family: var(--font-display);
       font-size: 24px;
       font-weight: 700;
       line-height: 1.2;
     }
 
-    .login-sub {
+    .login-card__sub {
       font-size: 14px;
       color: var(--pn-ink-secondary);
       line-height: 1.5;
@@ -74,7 +131,7 @@
       padding: 12px 14px;
       border-radius: var(--radius-control);
       font-size: 13px;
-      line-height: 1.5;
+      line-height: 1.48;
       border: 1px solid var(--pn-border);
       background-color: var(--pn-surface);
       color: var(--pn-ink-secondary);
@@ -86,183 +143,157 @@
       color: var(--pn-red-hover);
     }
 
-    .notice--ok {
-      background-color: var(--platform-domclick-bg);
-      border-color: #B8E6CD;
-      color: #0B6E3B;
+    /* Inline Editable Text Highlights */
+    .is-editable {
+      border-radius: 3px;
+      outline: 1px dashed rgba(226, 34, 28, 0.28);
+      outline-offset: 2px;
+      transition: outline-color 160ms ease, background-color 160ms ease;
+      cursor: text;
     }
 
-    /* Tabs */
-    .admin-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 24px;
+    .is-editable:hover {
+      outline-color: var(--pn-red);
+      background-color: rgba(226, 34, 28, 0.04);
     }
 
-    .admin-panel {
-      display: none;
-      gap: 20px;
-    }
-
-    .admin-panel.is-active {
-      display: grid;
-    }
-
-    .admin-card {
-      background-color: var(--pn-bg);
-      border: 1px solid var(--pn-border);
-      border-radius: var(--radius-frame);
-      padding: 24px;
-      display: grid;
-      gap: 18px;
-    }
-
-    .admin-card__head {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--pn-border);
-    }
-
-    .admin-card__title {
-      font-family: var(--font-display);
-      font-size: 19px;
-      font-weight: 700;
-    }
-
-    .form-grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-    }
-
-    /* Upload Dropzone & Preview */
-    .media-row {
-      display: grid;
-      grid-template-columns: 200px minmax(0, 1fr);
-      gap: 18px;
-      align-items: center;
-    }
-
-    .media-preview {
-      width: 200px;
-      height: 136px;
-      border-radius: var(--radius-control);
-      border: 1px solid var(--pn-border);
-      background-color: var(--pn-surface);
-      overflow: hidden;
-      display: grid;
-      place-items: center;
-    }
-
-    .media-preview--portrait {
-      width: 150px;
-      height: 165px;
-    }
-
-    .media-preview img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .media-preview--plan img {
-      object-fit: contain;
-      padding: 8px;
-      background-color: var(--pn-bg);
-    }
-
-    .upload-controls {
-      display: grid;
-      gap: 10px;
-      align-content: start;
-    }
-
-    .upload-label {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      min-height: 42px;
-      padding: 0 16px;
-      border-radius: var(--radius-control);
-      border: 1px dashed var(--pn-border-strong);
-      background-color: var(--pn-surface);
-      font-size: 14px;
-      font-weight: 500;
-      cursor: pointer;
-      width: fit-content;
-      transition: border-color var(--dur-fast), background-color var(--dur-fast), color var(--dur-fast);
-    }
-
-    .upload-label:hover {
-      border-color: var(--pn-red);
-      background-color: var(--pn-red-tint);
-      color: var(--pn-red);
-    }
-
-    .upload-label input[type="file"] {
-      display: none;
-    }
-
-    .checkbox-row {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 14px;
+    .is-editable:focus {
+      outline: 2px solid var(--pn-red);
+      outline-offset: 2px;
+      background-color: #FFFFFF;
       color: var(--pn-ink);
+    }
+
+    .contact-band .is-editable {
+      outline-color: rgba(255, 255, 255, 0.45);
+    }
+
+    .contact-band .is-editable:hover {
+      outline-color: #FFFFFF;
+      background-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .contact-band .is-editable:focus {
+      outline: 2px solid #FFFFFF;
+      background-color: rgba(21, 21, 21, 0.35);
+      color: #FFFFFF;
+    }
+
+    /* Image Upload Overlay on Portrait & Objects */
+    .img-edit-controls {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 6;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    .img-edit-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 4px;
+      background-color: rgba(21, 21, 21, 0.86);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 600;
       cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      transition: background-color 150ms ease, transform 150ms ease;
     }
 
-    .checkbox-row input {
-      width: 17px;
-      height: 17px;
-      accent-color: var(--pn-red);
-    }
-
-    .card-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .btn--danger {
-      background-color: var(--pn-red-tint);
-      color: var(--pn-red);
-    }
-
-    .btn--danger:hover {
+    .img-edit-btn:hover {
       background-color: var(--pn-red);
-      color: var(--pn-on-red);
+      border-color: var(--pn-red);
     }
 
-    .sticky-save {
-      position: sticky;
-      bottom: 16px;
-      z-index: 80;
-      margin-top: 24px;
-      padding: 14px 20px;
-      background-color: var(--pn-bg);
+    .img-edit-btn--light {
+      background-color: rgba(255, 255, 255, 0.94);
+      color: var(--pn-ink);
+      border-color: var(--pn-border-strong);
+    }
+
+    .img-edit-btn--light:hover {
+      background-color: var(--pn-ink);
+      color: #FFFFFF;
+    }
+
+    .img-edit-btn--active {
+      background-color: var(--pn-red);
+      color: #FFFFFF;
+      border-color: var(--pn-red);
+    }
+
+    .img-edit-btn input[type="file"] {
+      display: none;
+    }
+
+    .drop-active {
+      outline: 3px dashed var(--pn-red) !important;
+      outline-offset: -3px;
+    }
+
+    /* Inline Link/Meta Controls inside Cards */
+    .card-meta-bar {
+      display: grid;
+      grid-template-columns: 185px minmax(0, 1fr);
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--pn-border);
+      margin-top: auto;
+    }
+
+    .mini-input,
+    .mini-select {
+      width: 100%;
+      height: 34px;
+      padding: 0 10px;
       border: 1px solid var(--pn-border-strong);
-      border-radius: var(--radius-frame);
-      box-shadow: 0 12px 32px rgba(21, 21, 21, 0.12);
+      border-radius: 4px;
+      background-color: var(--pn-surface);
+      font-size: 12px;
+      color: var(--pn-ink);
+      white-space: nowrap;
+    }
+
+    .mini-input:focus,
+    .mini-select:focus {
+      outline: none;
+      border-color: var(--pn-red);
+      background-color: #FFFFFF;
+    }
+
+    .channel-tile--editable {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+    }
+
+    .channel-tile--editable .channel-top {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
       gap: 12px;
     }
 
-    .save-status {
-      font-size: 14px;
-      color: var(--pn-ink-secondary);
+    .review-card__admin-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--pn-border);
+      margin-top: 4px;
+    }
+
+    .site-header {
+      position: relative;
+      top: 0;
     }
 
     .hidden {
@@ -270,22 +301,22 @@
     }
 
     @media (max-width: 720px) {
-      .form-grid-2,
-      .media-row {
+      .card-meta-bar {
         grid-template-columns: 1fr;
       }
 
-      .media-preview {
-        width: 100%;
-        height: 180px;
+      .site-header {
+        top: 0;
+        position: relative;
       }
     }
   </style>
 </head>
 <body>
-  <header class="admin-header">
-    <div class="container admin-header__inner">
-      <a href="index.html" class="brand-lockup">
+  <!-- Login Gate -->
+  <div class="login-gate" id="loginGate">
+    <div class="login-card">
+      <div class="brand-lockup">
         <span class="brand-mark" aria-hidden="true">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
             <path d="M3 19V5H11V19H8.3V7.7H5.7V19H3Z" fill="#FFFFFF" />
@@ -293,29 +324,15 @@
           </svg>
         </span>
         <span class="brand-wordmark">
-          <span>Управление сайтом</span>
-          <span style="font-weight: 500; font-size: 12px; color: var(--pn-ink-muted);">Панель администратора</span>
+          <span>Петербургская</span>
+          <span>Недвижимость</span>
         </span>
-      </a>
-
-      <div class="admin-header__right">
-        <a href="index.html" target="_blank" rel="noopener noreferrer" class="btn btn--surface btn--sm">
-          Открыть сайт ↗
-        </a>
-        <button type="button" class="btn btn--white btn--sm hidden" id="logoutBtn">
-          Выйти
-        </button>
       </div>
-    </div>
-  </header>
 
-  <main class="container admin-main">
-    <!-- Login View -->
-    <section class="login-wrap" id="loginView">
       <div>
-        <h1 class="login-title">Вход в админку</h1>
-        <p class="login-sub">
-          Загрузка фотографий квартир, смена портрета, контактов и отзывов — без редактирования кода.
+        <h1 class="login-card__title">Визуальный редактор сайта</h1>
+        <p class="login-card__sub">
+          После входа откроется копия вашей страницы: нажимайте прямо на тексты и фото, чтобы редактировать их и публиковать на сайт.
         </p>
       </div>
 
@@ -332,104 +349,269 @@
             required
           />
         </div>
-        <button type="submit" class="btn btn--primary" id="loginSubmit">Войти</button>
+        <button type="submit" class="btn btn--primary" id="loginSubmit">Войти в редактор</button>
       </form>
-    </section>
+    </div>
+  </div>
 
-    <!-- Dashboard View -->
-    <section class="hidden" id="dashboardView">
-      <div class="notice hidden" id="modeBanner" style="margin-bottom: 18px;"></div>
-
-      <div class="admin-bar">
-        <div class="filter-tabs" role="tablist" id="adminTabs">
-          <button type="button" class="filter-tab is-active" role="tab" data-tab="objects">
-            Объекты и фото
-          </button>
-          <button type="button" class="filter-tab" role="tab" data-tab="profile">
-            Портрет и контакты
-          </button>
-          <button type="button" class="filter-tab" role="tab" data-tab="reviews">
-            Отзывы
-          </button>
+  <!-- Visual WYSIWYG Page Editor -->
+  <div class="hidden" id="editorApp">
+    <!-- Top Admin Control Strip -->
+    <div class="editor-bar">
+      <div class="container editor-bar__inner">
+        <div class="editor-bar__left">
+          <span class="editor-pill">
+            <span class="editor-pill__dot" aria-hidden="true"></span>
+            Режим редактирования
+          </span>
+          <span class="editor-hint">Кликайте по тексту или перетаскивайте фото</span>
         </div>
 
-        <button type="button" class="btn btn--primary btn--sm" id="addObjectBtn">
-          + Добавить квартиру
-        </button>
+        <div class="editor-bar__right">
+          <span class="editor-status" id="editorStatus">Всё сохранено</span>
+          <button type="button" class="btn btn--primary btn--sm" id="saveAllBtn">Сохранить на сайт</button>
+          <a href="index.html" target="_blank" rel="noopener noreferrer" class="btn btn--dark-ghost btn--sm">Открыть сайт ↗</a>
+          <button type="button" class="btn btn--dark-ghost btn--sm" id="logoutBtn">Выйти</button>
+        </div>
       </div>
+    </div>
 
-      <!-- Tab 1: Objects -->
-      <div class="admin-panel is-active" data-panel="objects" id="objectsPanel"></div>
+    <!-- Exact Site Header Replica -->
+    <header class="site-header">
+      <div class="container header-inner">
+        <div class="brand-lockup">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <path d="M3 19V5H11V19H8.3V7.7H5.7V19H3Z" fill="#FFFFFF" />
+              <path d="M13 19V5H15.7V10.6H18.3V5H21V19H18.3V13.2H15.7V19H13Z" fill="#FFFFFF" />
+            </svg>
+          </span>
+          <span class="brand-wordmark">
+            <span>Петербургская</span>
+            <span>Недвижимость</span>
+          </span>
+        </div>
 
-      <!-- Tab 2: Profile & Contacts -->
-      <div class="admin-panel" data-panel="profile" id="profilePanel">
-        <div class="admin-card">
-          <div class="admin-card__head">
-            <h2 class="admin-card__title">Портрет и основные данные</h2>
+        <nav class="header-nav" aria-label="Быстрый переход по блокам">
+          <a href="#hero">Первый экран</a>
+          <a href="#services">Услуги</a>
+          <a href="#objects">Объекты</a>
+          <a href="#process">Этапы</a>
+          <a href="#contacts">Контакты</a>
+          <a href="#reviews">Отзывы</a>
+        </nav>
+
+        <div class="header-actions">
+          <div class="header-phone">
+            <span class="header-phone__num tabular" id="headerPhonePreview">+7 992 124-90-22</span>
+            <span class="header-phone__city">Санкт-Петербург и ЛО</span>
           </div>
+        </div>
+      </div>
+    </header>
 
-          <div class="media-row">
-            <div class="media-preview media-preview--portrait">
-              <img id="portraitPreview" src="assets/portrait.png" alt="Портрет" />
-            </div>
-            <div class="upload-controls">
-              <label class="upload-label">
-                Загрузить новый портрет (JPG / PNG / WebP)
-                <input type="file" id="portraitUpload" accept="image/jpeg,image/png,image/webp" />
-              </label>
-              <div class="field">
-                <label for="profilePortraitPath">Текущий путь к файлу</label>
-                <input id="profilePortraitPath" type="text" readonly />
+    <main>
+      <!-- HERO SECTION (1-to-1 Visual Copy with Inline Editing) -->
+      <section class="hero" id="hero">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <h1 class="hero-title">
+              <span class="is-editable" contenteditable="true" data-bind="profile.heroTitlePrefix">Евгения Васильева —</span><br />
+              <span class="is-editable" contenteditable="true" data-bind="profile.heroTitleMain">недвижимость</span>
+              <span class="hero-title__accent is-editable" contenteditable="true" data-bind="profile.heroTitleAccent">в Санкт-Петербурге</span>
+            </h1>
+
+            <p class="hero-lead is-editable" contenteditable="true" data-bind="profile.heroLead"></p>
+
+            <!-- Metrics (Directly Editable) -->
+            <div class="hero-metrics" style="margin-top: 28px;">
+              <div class="hero-metric">
+                <span class="hero-metric__val tabular is-editable" contenteditable="true" data-bind="profile.metrics.deals">15</span>
+                <span class="hero-metric__label is-editable" contenteditable="true" data-bind="profile.metrics.dealsLabel"></span>
+              </div>
+              <div class="hero-metric">
+                <span class="hero-metric__val tabular">
+                  <span class="is-editable" contenteditable="true" data-bind="profile.metrics.rating">5,0</span>
+                  <span class="hero-metric__star" aria-hidden="true">★</span>
+                </span>
+                <span class="hero-metric__label is-editable" contenteditable="true" data-bind="profile.metrics.ratingLabel"></span>
+              </div>
+              <div class="hero-metric">
+                <span class="hero-metric__val tabular is-editable" contenteditable="true" data-bind="profile.metrics.experience">5+ лет</span>
+                <span class="hero-metric__label is-editable" contenteditable="true" data-bind="profile.metrics.experienceLabel"></span>
               </div>
             </div>
           </div>
 
-          <div class="form-grid-2">
-            <div class="field">
-              <label for="profilePhoneDisplay">Телефон (как отображается)</label>
-              <input id="profilePhoneDisplay" type="text" placeholder="+7 992 124-90-22" />
+          <!-- Portrait Stage (Click or Drop Image to Replace) -->
+          <aside class="portrait-stage">
+            <figure class="portrait-frame" id="portraitDropZone">
+              <img id="portraitImg" src="assets/portrait.png" alt="Портрет риелтора" />
+              <div class="img-edit-controls">
+                <label class="img-edit-btn">
+                  Заменить фото
+                  <input type="file" id="portraitFileInput" accept="image/jpeg,image/png,image/webp" />
+                </label>
+              </div>
+            </figure>
+            <div class="portrait-caption">
+              <div style="flex: 1;">
+                <div class="portrait-caption__name is-editable" contenteditable="true" data-bind="profile.name"></div>
+                <div class="portrait-caption__role is-editable" contenteditable="true" data-bind="profile.portraitRole"></div>
+              </div>
+              <span class="verified-pill">Профиль подтверждён</span>
             </div>
-            <div class="field">
-              <label for="profilePhoneDigits">Телефон (только цифры, без +)</label>
-              <input id="profilePhoneDigits" type="text" placeholder="79921249022" />
-            </div>
-            <div class="field">
-              <label for="profileTelegram">Ссылка на Telegram</label>
-              <input id="profileTelegram" type="url" placeholder="https://t.me/username" />
-            </div>
-            <div class="field">
-              <label for="profileWhatsapp">Ссылка на WhatsApp</label>
-              <input id="profileWhatsapp" type="url" placeholder="https://wa.me/79921249022" />
-            </div>
-            <div class="field">
-              <label for="profileDomclick">Профиль на Домклик</label>
-              <input id="profileDomclick" type="url" />
-            </div>
-            <div class="field">
-              <label for="profileAvito">Профиль на Авито</label>
-              <input id="profileAvito" type="url" />
+          </aside>
+        </div>
+      </section>
+
+      <!-- SERVICES SECTION (Inline Editable) -->
+      <section class="section" id="services">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Направления работы</h2>
+              <p class="section-desc">Нажмите на заголовок или описание любой карточки ниже, чтобы изменить текст.</p>
             </div>
           </div>
 
-          <div class="field">
-            <label for="profileHeroLead">Описание на первом экране</label>
-            <textarea id="profileHeroLead"></textarea>
+          <div class="services-ledger" id="servicesLedger"></div>
+
+          <div class="included-box">
+            <div class="included-trigger" style="cursor: default;">
+              <span class="included-trigger__left">
+                <span class="included-trigger__title">Базовый тариф сопровождения на вторичном рынке:</span>
+                <span class="included-trigger__meta">
+                  от <strong class="tabular is-editable" contenteditable="true" data-bind="profile.baseTariff" style="padding: 2px 6px;">80 000 ₽</strong>
+                </span>
+              </span>
+            </div>
           </div>
         </div>
-      </div>
+      </section>
 
-      <!-- Tab 3: Reviews -->
-      <div class="admin-panel" data-panel="reviews" id="reviewsPanel"></div>
+      <!-- OBJECTS SECTION (Exact Cards Grid + Upload Photo / Add / Reorder / Delete) -->
+      <section class="section section--surface" id="objects">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Актуальные объекты в работе</h2>
+              <p class="section-desc">
+                Редактируйте цену, параметры и адрес прямо на карточке. Фото можно загрузить кнопкой или перетащить мышкой на карточку.
+              </p>
+            </div>
 
-      <!-- Sticky Save Bar -->
-      <div class="sticky-save">
-        <span class="save-status" id="saveStatus">Изменения вступают в силу сразу после сохранения.</span>
-        <div class="card-actions">
-          <button type="button" class="btn btn--primary" id="saveAllBtn">Сохранить на сайт</button>
+            <button type="button" class="btn btn--primary" id="addObjectBtn">+ Добавить квартиру</button>
+          </div>
+
+          <div class="objects-grid" id="objectsGrid"></div>
         </div>
-      </div>
-    </section>
-  </main>
+      </section>
+
+      <!-- PROCESS TIMELINE (Inline Editable) -->
+      <section class="section" id="process">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Как проходит сделка</h2>
+              <p class="section-desc">Кликните по любому этапу, чтобы подправить формулировки.</p>
+            </div>
+          </div>
+
+          <div class="process-track-wrap">
+            <div class="process-rail" aria-hidden="true">
+              <div class="process-rail__fill" style="--timeline-progress: 1;"></div>
+            </div>
+            <ol class="process-steps" id="processStepsList"></ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- BRAND-RED CONTACTS SECTION (Inline Editable Phone & Links) -->
+      <section class="contact-band" id="contacts">
+        <div class="container contact-grid">
+          <div>
+            <h2 class="section-title is-editable" contenteditable="true" data-bind="profile.contactHeading">Свяжитесь напрямую</h2>
+            <p class="contact-lead is-editable" contenteditable="true" data-bind="profile.contactLead"></p>
+
+            <div class="direct-phone-box">
+              <div style="width: 100%;">
+                <span class="direct-phone__label">Прямой телефон (кликните по номеру, чтобы изменить)</span>
+                <span
+                  class="direct-phone__number tabular is-editable"
+                  contenteditable="true"
+                  data-bind="profile.phoneDisplay"
+                  id="editablePhone"
+                >+7 992 124-90-22</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="contact-channels" style="margin-top: 0;">
+            <div class="channel-tile channel-tile--editable">
+              <div class="channel-top">
+                <span class="channel-tile__icon channel-tile__icon--tg" aria-hidden="true">TG</span>
+                <div>
+                  <div class="channel-tile__title">Telegram</div>
+                  <div class="channel-tile__sub">Ссылка t.me/...</div>
+                </div>
+              </div>
+              <input class="mini-input" type="url" data-input-bind="profile.telegramUrl" placeholder="https://t.me/username" />
+            </div>
+
+            <div class="channel-tile channel-tile--editable">
+              <div class="channel-top">
+                <span class="channel-tile__icon channel-tile__icon--wa" aria-hidden="true">WA</span>
+                <div>
+                  <div class="channel-tile__title">WhatsApp</div>
+                  <div class="channel-tile__sub">Ссылка wa.me/...</div>
+                </div>
+              </div>
+              <input class="mini-input" type="url" data-input-bind="profile.whatsappUrl" placeholder="https://wa.me/79921249022" />
+            </div>
+
+            <div class="channel-tile channel-tile--editable">
+              <div class="channel-top">
+                <span class="channel-tile__icon channel-tile__icon--dc" aria-hidden="true">ДК</span>
+                <div>
+                  <div class="channel-tile__title">Домклик</div>
+                  <div class="channel-tile__sub">Ссылка на профиль агента</div>
+                </div>
+              </div>
+              <input class="mini-input" type="url" data-input-bind="profile.domclickUrl" placeholder="https://agencies.domclick.ru/agent/..." />
+            </div>
+
+            <div class="channel-tile channel-tile--editable">
+              <div class="channel-top">
+                <span class="channel-tile__icon channel-tile__icon--avito" aria-hidden="true">АВ</span>
+                <div>
+                  <div class="channel-tile__title">Авито</div>
+                  <div class="channel-tile__sub">Ссылка на профиль продавца</div>
+                </div>
+              </div>
+              <input class="mini-input" type="url" data-input-bind="profile.avitoUrl" placeholder="https://www.avito.ru/brands/..." />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- REVIEWS SECTION (Exact Cards + Inline Editing & Add/Delete) -->
+      <section class="section" id="reviews">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Отзывы клиентов с Домклик и Авито</h2>
+              <p class="section-desc">Кликайте по имени, дате, тексту отзыва или ответу прямо в карточке, чтобы поправить.</p>
+            </div>
+
+            <button type="button" class="btn btn--primary" id="addReviewBtn">+ Добавить отзыв</button>
+          </div>
+
+          <div class="reviews-grid" id="reviewsGrid"></div>
+        </div>
+      </section>
+    </main>
+  </div>
 
   <script src="admin.js" defer></script>
 </body>
