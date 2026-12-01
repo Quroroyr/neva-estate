@@ -6,17 +6,97 @@
   let reviewsData = null;
   let isDirty = false;
 
+  const MAX_HISTORY = 50;
+  let historyStack = [];
+  let historyIndex = -1;
+  let historyDebounceTimer = null;
+
   const loginGate = document.getElementById('loginGate');
   const editorApp = document.getElementById('editorApp');
   const loginForm = document.getElementById('loginForm');
   const loginNotice = document.getElementById('loginNotice');
   const editorStatus = document.getElementById('editorStatus');
+  const undoBtn = document.getElementById('undoBtn');
+  const redoBtn = document.getElementById('redoBtn');
   const saveAllBtn = document.getElementById('saveAllBtn');
   const logoutBtn = document.getElementById('logoutBtn');
   const servicesLedger = document.getElementById('servicesLedger');
   const offersGrid = document.getElementById('offersGrid');
   const processStepsList = document.getElementById('processStepsList');
   const reviewsGrid = document.getElementById('reviewsGrid');
+
+  function cloneState(site, reviews) {
+    return JSON.stringify({ site, reviews });
+  }
+
+  function updateHistoryButtons() {
+    if (undoBtn) undoBtn.disabled = historyIndex <= 0;
+    if (redoBtn) redoBtn.disabled = historyIndex < 0 || historyIndex >= historyStack.length - 1;
+  }
+
+  function pushHistorySnapshot() {
+    clearTimeout(historyDebounceTimer);
+    historyDebounceTimer = null;
+    if (!siteData || !reviewsData) return;
+    const snap = cloneState(siteData, reviewsData);
+    if (historyIndex >= 0 && historyStack[historyIndex] === snap) {
+      updateHistoryButtons();
+      return;
+    }
+    historyStack = historyStack.slice(0, historyIndex + 1);
+    historyStack.push(snap);
+    if (historyStack.length > MAX_HISTORY) {
+      historyStack.shift();
+    }
+    historyIndex = historyStack.length - 1;
+    updateHistoryButtons();
+  }
+
+  function scheduleTextHistorySnapshot() {
+    clearTimeout(historyDebounceTimer);
+    historyDebounceTimer = window.setTimeout(() => {
+      syncAllFromPage();
+      pushHistorySnapshot();
+    }, 400);
+  }
+
+  function applyHistoryAt(nextIndex) {
+    if (nextIndex < 0 || nextIndex >= historyStack.length) return;
+    clearTimeout(historyDebounceTimer);
+    historyDebounceTimer = null;
+    historyIndex = nextIndex;
+    const parsed = JSON.parse(historyStack[historyIndex]);
+    siteData = parsed.site;
+    reviewsData = parsed.reviews;
+    hydrateStaticBindings();
+    renderServices();
+    renderOffers();
+    renderProcessSteps();
+    renderReviews();
+    updateHistoryButtons();
+    markDirty();
+  }
+
+  function performUndo() {
+    // Если пользователь только что печатал и таймер ещё не сработал — сохраняем текущее состояние перед откатом
+    if (historyDebounceTimer) {
+      clearTimeout(historyDebounceTimer);
+      historyDebounceTimer = null;
+      syncAllFromPage();
+      pushHistorySnapshot();
+    }
+    if (historyIndex > 0) {
+      applyHistoryAt(historyIndex - 1);
+      setStatus('Действие отменено (Ctrl+Z)', 'dirty');
+    }
+  }
+
+  function performRedo() {
+    if (historyIndex < historyStack.length - 1) {
+      applyHistoryAt(historyIndex + 1);
+      setStatus('Действие возвращено', 'dirty');
+    }
+  }
 
   function setStatus(text, state = '') {
     if (!editorStatus) return;
@@ -362,7 +442,7 @@
       document.execCommand('insertText', false, plain);
     });
 
-    // Track edits live
+    // Track edits live + debounced history snapshots
     editorApp.addEventListener('input', (e) => {
       if (e.target.id === 'editablePhone') {
         const hp = document.getElementById('headerPhonePreview');
@@ -370,16 +450,47 @@
       }
       if (e.target.closest('[contenteditable="true"], input, select')) {
         markDirty();
+        scheduleTextHistorySnapshot();
       }
     });
 
-    // Ctrl+S / Cmd+S shortcut
-    window.addEventListener('keydown', (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && !editorApp.classList.contains('hidden')) {
-        e.preventDefault();
-        saveEverything();
+    editorApp.addEventListener('focusout', (e) => {
+      if (e.target.closest('[contenteditable="true"], input, select') && historyDebounceTimer) {
+        syncAllFromPage();
+        pushHistorySnapshot();
       }
     });
+
+    // Layout-independent shortcuts: Ctrl+S, Ctrl+Z, Ctrl+Shift+Z / Ctrl+Y (works in RU & EN layouts!)
+    window.addEventListener('keydown', (e) => {
+      if (editorApp.classList.contains('hidden')) return;
+      const mod = e.ctrlKey || e.metaKey;
+      if (!mod || e.altKey) return;
+
+      if (e.code === 'KeyS') {
+        e.preventDefault();
+        saveEverything();
+        return;
+      }
+
+      if (e.code === 'KeyZ') {
+        e.preventDefault();
+        if (e.shiftKey) {
+          performRedo();
+        } else {
+          performUndo();
+        }
+        return;
+      }
+
+      if (e.code === 'KeyY') {
+        e.preventDefault();
+        performRedo();
+      }
+    });
+
+    undoBtn?.addEventListener('click', performUndo);
+    redoBtn?.addEventListener('click', performRedo);
 
     // Portrait file upload + drag-and-drop
     const portraitInput = document.getElementById('portraitFileInput');
@@ -392,6 +503,7 @@
         const uploadedPath = await uploadImageFile(file);
         siteData.profile.portrait = uploadedPath;
         document.getElementById('portraitImg').src = uploadedPath;
+        pushHistorySnapshot();
         markDirty();
         setStatus('Портрет загружен — нажмите «Сохранить на сайт»', 'dirty');
       } catch (err) {
@@ -442,6 +554,7 @@
       }
       if (added > 0) {
         renderOffers();
+        pushHistorySnapshot();
         markDirty();
         setStatus(`Загружено картинок: ${added}. Нажмите «Сохранить на сайт»!`, 'dirty');
       }
@@ -478,6 +591,7 @@
         const uploadedPath = await uploadImageFile(file);
         siteData.offers[idx].image = uploadedPath;
         renderOffers();
+        pushHistorySnapshot();
         markDirty();
         setStatus('Картинка заменена — нажмите «Сохранить на сайт»', 'dirty');
       } catch (err) {
@@ -523,6 +637,7 @@
           const [item] = siteData.offers.splice(idx, 1);
           siteData.offers.splice(target, 0, item);
           renderOffers();
+          pushHistorySnapshot();
           markDirty();
         }
         return;
@@ -533,6 +648,7 @@
         syncAllFromPage();
         siteData.offers.splice(Number(delBtn.dataset.offerDel), 1);
         renderOffers();
+        pushHistorySnapshot();
         markDirty();
       }
     });
@@ -557,6 +673,7 @@
         sourceUrl: 'https://agencies.domclick.ru/agent/17272184/reviews',
       });
       renderReviews();
+      pushHistorySnapshot();
       markDirty();
     });
 
@@ -565,6 +682,7 @@
       if (sel) {
         syncAllFromPage();
         renderReviews();
+        pushHistorySnapshot();
         markDirty();
       }
     });
@@ -575,6 +693,7 @@
         syncAllFromPage();
         reviewsData.reviews.splice(Number(del.dataset.revDel), 1);
         renderReviews();
+        pushHistorySnapshot();
         markDirty();
       }
     });
@@ -607,6 +726,9 @@
     renderOffers();
     renderProcessSteps();
     renderReviews();
+    historyStack = [];
+    historyIndex = -1;
+    pushHistorySnapshot();
     setStatus('Готово к редактированию');
   }
 
