@@ -3,7 +3,11 @@ import http from 'node:http';
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
+
+const execFileAsync = promisify(execFile);
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -208,6 +212,16 @@ async function handleAdminApi(req, res, urlObj) {
     return sendJson(res, 200, { ok: true, updatedAt: data.updatedAt });
   }
 
+  if (action === 'sync-reviews' && method === 'POST') {
+    try {
+      await execFileAsync(process.execPath, [path.join(ROOT, 'scripts', 'sync-reviews.mjs')], { timeout: 15000 });
+    } catch {
+      // Если площадки временно недоступны — отдаём сохранённый кэш
+    }
+    const reviewsRaw = await fs.readFile(REVIEWS_FILE, 'utf8');
+    return sendJson(res, 200, { ok: true, reviews: JSON.parse(reviewsRaw) });
+  }
+
   if (action === 'upload' && method === 'POST') {
     try {
       const raw = await readBodyBuffer(req, MAX_UPLOAD_BYTES + 256 * 1024);
@@ -247,6 +261,13 @@ const server = http.createServer(async (req, res) => {
 
     if (reqPath === '/api/admin' || reqPath === '/api/admin.php') {
       await handleAdminApi(req, res, urlObj);
+      return;
+    }
+
+    if (reqPath === '/api/reviews.php') {
+      const reviewsRaw = await fs.readFile(REVIEWS_FILE, 'utf8');
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-cache' });
+      res.end(reviewsRaw);
       return;
     }
 

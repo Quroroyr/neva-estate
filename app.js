@@ -357,25 +357,24 @@
       });
     }
 
-    // Offers region filter
+    // Offers region filter (delegated so dynamically added cities/categories work immediately)
     const filterWrap = document.getElementById('offerFilters');
     if (filterWrap) {
-      const buttons = Array.from(filterWrap.querySelectorAll('.filter-tab'));
-      buttons.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const region = btn.dataset.filter;
-          buttons.forEach((b) => {
-            const active = b === btn;
-            b.classList.toggle('is-active', active);
-            b.setAttribute('aria-selected', String(active));
-          });
+      filterWrap.addEventListener('click', (e) => {
+        const btn = e.target.closest('.filter-tab');
+        if (!btn) return;
+        const region = btn.dataset.filter || 'all';
+        filterWrap.querySelectorAll('.filter-tab').forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-selected', String(active));
+        });
 
-          const cards = Array.from(document.querySelectorAll('#offersGrid .offer-card'));
-          cards.forEach((card) => {
-            const cardReg = card.dataset.region || 'all';
-            const match = region === 'all' || cardReg === region;
-            card.classList.toggle('is-hidden', !match);
-          });
+        const cards = Array.from(document.querySelectorAll('#offersGrid .offer-card'));
+        cards.forEach((card) => {
+          const cardReg = card.dataset.region || 'all';
+          const match = region === 'all' || cardReg === region;
+          card.classList.toggle('is-hidden', !match);
         });
       });
     }
@@ -583,16 +582,17 @@
     let payload = null;
     let loadedMode = 'feed';
 
-    const sourcesToTry = [SITE_CONFIG.liveReviewsApiUrl, SITE_CONFIG.reviewsFeedUrl].filter(Boolean);
+    const sourcesToTry = [SITE_CONFIG.liveReviewsApiUrl, 'api/reviews.php', SITE_CONFIG.reviewsFeedUrl].filter(Boolean);
 
     for (const url of sourcesToTry) {
       try {
         const res = await fetch(url, { cache: 'no-cache' });
-        if (!res.ok) continue;
+        const ct = res.headers.get('content-type') || '';
+        if (!res.ok || !ct.includes('application/json')) continue;
         const data = await res.json();
         if (data && Array.isArray(data.reviews) && data.reviews.length > 0) {
           payload = data;
-          loadedMode = url === SITE_CONFIG.liveReviewsApiUrl ? 'live' : 'feed';
+          loadedMode = url === SITE_CONFIG.liveReviewsApiUrl || url === 'api/reviews.php' ? 'live' : 'feed';
           break;
         }
       } catch {
@@ -849,6 +849,22 @@
       if (offersTitleEl && p?.offersTitle) offersTitleEl.textContent = p.offersTitle;
       const offersDescEl = document.getElementById('offersDesc');
       if (offersDescEl && p?.offersDesc) offersDescEl.textContent = p.offersDesc;
+
+      if (Array.isArray(data.offerCategories)) {
+        const filterWrap = document.getElementById('offerFilters');
+        if (filterWrap) {
+          const prevActive = filterWrap.querySelector('.filter-tab.is-active')?.dataset.filter || 'all';
+          const tabsData = [{ id: 'all', label: 'Все предложения' }, ...data.offerCategories];
+          const validActive = tabsData.some((c) => c.id === prevActive) ? prevActive : 'all';
+
+          filterWrap.innerHTML = tabsData
+            .map((cat) => {
+              const isAct = cat.id === validActive;
+              return `<button type="button" class="filter-tab${isAct ? ' is-active' : ''}" role="tab" aria-selected="${isAct}" data-filter="${escapeHtml(cat.id)}">${escapeHtml(cat.label)}</button>`;
+            })
+            .join('');
+        }
+      }
 
       if (Array.isArray(data.offers) && data.offers.length > 0) {
         const grid = document.getElementById('offersGrid');

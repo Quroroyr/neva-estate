@@ -291,6 +291,75 @@
       margin-top: 4px;
     }
 
+    /* Cities / Categories Manager Bar */
+    .cats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 16px;
+      margin-bottom: 22px;
+      background-color: var(--pn-bg);
+      border: 1px solid var(--pn-border);
+      border-radius: var(--radius-control);
+    }
+
+    .cats-bar__label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--pn-ink-secondary);
+      margin-right: 4px;
+    }
+
+    .cats-chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 8px 0 12px;
+      border-radius: var(--radius-control);
+      background-color: var(--pn-surface);
+      border: 1px solid var(--pn-border-strong);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--pn-ink);
+    }
+
+    .cat-chip__del {
+      width: 22px;
+      height: 22px;
+      border-radius: 3px;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      color: var(--pn-ink-muted);
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+
+    .cat-chip__del:hover {
+      background-color: var(--pn-red);
+      color: #FFFFFF;
+    }
+
+    .cats-add {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+    }
+
+    .cats-add .mini-input {
+      width: 190px;
+      background-color: #FFFFFF;
+    }
+
     .site-header {
       position: relative;
       top: 0;
@@ -513,6 +582,23 @@
             </label>
           </div>
 
+          <!-- Manage Cities / Filter Categories -->
+          <div class="cats-bar">
+            <span class="cats-bar__label">Города / фильтры:</span>
+            <div class="cats-chips" id="categoriesChips"></div>
+            <div class="cats-add">
+              <input
+                type="text"
+                class="mini-input"
+                id="newCategoryInput"
+                placeholder="Новый город (напр. Москва)"
+              />
+              <button type="button" class="btn btn--surface btn--sm" id="addCategoryBtn" style="min-height: 34px;">
+                + Добавить
+              </button>
+            </div>
+          </div>
+
           <div class="offers-grid" id="offersGrid"></div>
         </div>
       </section>
@@ -604,16 +690,20 @@
         </div>
       </section>
 
-      <!-- REVIEWS SECTION (Exact Cards + Inline Editing & Add/Delete) -->
+      <!-- REVIEWS SECTION (Read-only auto-synced from Domclick & Avito) -->
       <section class="section" id="reviews">
         <div class="container">
           <div class="section-head">
             <div>
               <h2 class="section-title">Отзывы клиентов с Домклик и Авито</h2>
-              <p class="section-desc">Кликайте по имени, дате, тексту отзыва или ответу прямо в карточке, чтобы поправить.</p>
+              <p class="section-desc" id="reviewsSyncMeta">
+                Подгружаются автоматически с ваших профилей на Домклик и Авито — вручную редактировать их не нужно.
+              </p>
             </div>
 
-            <button type="button" class="btn btn--primary" id="addReviewBtn">+ Добавить отзыв</button>
+            <button type="button" class="btn btn--surface" id="syncReviewsBtn">
+              Обновить отзывы с площадок
+            </button>
           </div>
 
           <div class="reviews-grid" id="reviewsGrid"></div>

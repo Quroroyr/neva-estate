@@ -138,6 +138,18 @@ if ($action === 'save-reviews' && $method === 'POST') {
     respond(200, ['ok' => true, 'updatedAt' => $data['updatedAt']]);
 }
 
+if ($action === 'sync-reviews' && $method === 'POST') {
+    requireAuth($isConfigured);
+    require_once __DIR__ . '/reviews.php';
+    $result = syncReviewsFromPlatforms($REVIEWS_FILE, true);
+    respond(200, [
+        'ok' => true,
+        'reviews' => $result['data'],
+        'domclickLive' => $result['domclickLive'] ?? false,
+        'avitoLive' => $result['avitoLive'] ?? false,
+    ]);
+}
+
 if ($action === 'upload' && $method === 'POST') {
     requireAuth($isConfigured);
     if (empty($_FILES['file']) || $_FILES['file']['error'] !== UPLOAD_ERR_OK) {

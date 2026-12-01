@@ -21,9 +21,37 @@
   const saveAllBtn = document.getElementById('saveAllBtn');
   const logoutBtn = document.getElementById('logoutBtn');
   const servicesLedger = document.getElementById('servicesLedger');
+  const categoriesChips = document.getElementById('categoriesChips');
+  const newCategoryInput = document.getElementById('newCategoryInput');
+  const addCategoryBtn = document.getElementById('addCategoryBtn');
   const offersGrid = document.getElementById('offersGrid');
   const processStepsList = document.getElementById('processStepsList');
   const reviewsGrid = document.getElementById('reviewsGrid');
+
+  function ensureOfferCategories() {
+    if (!Array.isArray(siteData.offerCategories) || siteData.offerCategories.length === 0) {
+      siteData.offerCategories = [
+        { id: 'spb', label: 'Санкт-Петербург' },
+        { id: 'lo', label: 'Ленобласть' },
+      ];
+    }
+    return siteData.offerCategories;
+  }
+
+  function renderCategories() {
+    if (!categoriesChips) return;
+    const cats = ensureOfferCategories();
+    categoriesChips.innerHTML = cats
+      .map(
+        (cat, idx) => `
+      <span class="cat-chip" data-cat-idx="${idx}">
+        <span class="is-editable" contenteditable="true" data-cat-label="${idx}">${escapeHtml(cat.label)}</span>
+        <button type="button" class="cat-chip__del" data-cat-del="${idx}" title="Удалить город" aria-label="Удалить ${escapeHtml(cat.label)}">✕</button>
+      </span>
+    `
+      )
+      .join('');
+  }
 
   function cloneState(site, reviews) {
     return JSON.stringify({ site, reviews });
@@ -70,6 +98,7 @@
     reviewsData = parsed.reviews;
     hydrateStaticBindings();
     renderServices();
+    renderCategories();
     renderOffers();
     renderProcessSteps();
     renderReviews();
@@ -246,6 +275,7 @@
 
   function renderOffers() {
     const list = siteData.offers || [];
+    const cats = ensureOfferCategories();
     if (!list.length) {
       offersGrid.innerHTML =
         '<p style="grid-column: 1 / -1; color: var(--pn-ink-secondary);">Пока нет картинок — нажмите «+ Загрузить картинки» или перетащите файлы прямо в эту область.</p>';
@@ -254,7 +284,18 @@
 
     offersGrid.innerHTML = list
       .map(
-        (offer, idx) => `
+        (offer, idx) => {
+          const validRegion = offer.region === 'all' || cats.some((c) => c.id === offer.region) ? offer.region : 'all';
+          const optionsHtml =
+            `<option value="all" ${validRegion === 'all' ? 'selected' : ''}>Общее (во всех)</option>` +
+            cats
+              .map(
+                (c) =>
+                  `<option value="${escapeHtml(c.id)}" ${validRegion === c.id ? 'selected' : ''}>${escapeHtml(c.label)}</option>`
+              )
+              .join('');
+
+          return `
       <article class="offer-card" data-offer-idx="${idx}" style="cursor: default;">
         <div class="offer-card__poster" data-offer-drop="${idx}" style="cursor: default;">
           <img src="${escapeHtml(offer.image)}" alt="${escapeHtml(offer.title || 'Предложение')}" />
@@ -273,58 +314,68 @@
         <div class="offer-card__caption" style="gap: 6px;">
           <div class="offer-card__title is-editable" contenteditable="true" data-offer-field="title">${escapeHtml(offer.title || '')}</div>
           <div class="offer-card__sub is-editable" contenteditable="true" data-offer-field="subtitle">${escapeHtml(offer.subtitle || '')}</div>
-          <select class="mini-select" style="margin-top: 4px;" data-offer-region="${idx}" aria-label="Категория фильтра">
-            <option value="all" ${offer.region === 'all' ? 'selected' : ''}>Общее (во всех)</option>
-            <option value="spb" ${offer.region === 'spb' ? 'selected' : ''}>Санкт-Петербург</option>
-            <option value="lo" ${offer.region === 'lo' ? 'selected' : ''}>Ленобласть</option>
+          <select class="mini-select" style="margin-top: 4px;" data-offer-region="${idx}" aria-label="Город / категория фильтра">
+            ${optionsHtml}
           </select>
         </div>
       </article>
-    `
+    `;
+        }
       )
       .join('');
   }
 
   function renderReviews() {
-    const list = reviewsData.reviews || [];
+    const list = reviewsData?.reviews || [];
     const starSvg =
       '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="m8 1.3 2 4.1 4.5.7-3.3 3.2.8 4.5L8 11.7l-4 2.1.8-4.5L1.5 6.1 6 5.4l2-4.1Z" /></svg>';
 
+    const metaEl = document.getElementById('reviewsSyncMeta');
+    if (metaEl && reviewsData?.updatedAt) {
+      const dt = new Date(reviewsData.updatedAt).toLocaleDateString('ru-RU', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      });
+      metaEl.textContent = `Подгружаются автоматически с ваших профилей на Домклик и Авито (последнее обновление: ${dt}) — вручную редактировать их не нужно.`;
+    }
+
     reviewsGrid.innerHTML = list
-      .map((rev, idx) => {
+      .map((rev) => {
         const badgeClass = rev.source === 'avito' ? 'source-badge--avito' : 'source-badge--domclick';
+        const replyHtml = rev.reply?.text
+          ? `
+            <div class="review-reply">
+              <div class="review-reply__head">
+                <span>Ответ · ${escapeHtml(rev.reply.author || 'Евгения Васильева')}</span>
+                <span style="font-weight:400; color: var(--pn-ink-muted);">${escapeHtml(rev.reply.date || '')}</span>
+              </div>
+              <p>${escapeHtml(rev.reply.text)}</p>
+            </div>
+          `
+          : '';
+
         return `
-        <article class="review-card" data-rev-idx="${idx}">
+        <article class="review-card">
           <div class="review-card__top">
-            <div style="flex:1;">
-              <div class="review-card__author is-editable" contenteditable="true" data-rev-field="author">${escapeHtml(rev.author || 'Имя клиента')}</div>
-              <div class="review-card__date is-editable" contenteditable="true" data-rev-field="date">${escapeHtml(rev.date || 'Дата')}</div>
+            <div>
+              <div class="review-card__author">${escapeHtml(rev.author || 'Клиент')}</div>
+              <div class="review-card__date">${escapeHtml(rev.date || '')}</div>
             </div>
             <span class="source-badge ${badgeClass}">${escapeHtml(rev.source === 'avito' ? 'Авито' : 'Домклик')}</span>
           </div>
 
           <div class="review-card__stars">${starSvg.repeat(5)}</div>
 
-          <div class="review-card__deal is-editable" contenteditable="true" data-rev-field="dealInfo">${escapeHtml(rev.dealInfo || 'Подтверждённая сделка')}</div>
+          ${rev.dealInfo ? `<div class="review-card__deal">${escapeHtml(rev.dealInfo)}</div>` : ''}
 
-          <blockquote class="review-card__text is-editable" contenteditable="true" data-rev-field="text">${escapeHtml(rev.text || '')}</blockquote>
+          <blockquote class="review-card__text">«${escapeHtml(rev.text || '')}»</blockquote>
 
-          <div class="review-reply">
-            <div class="review-reply__head">
-              <span>Ответ риелтора</span>
-            </div>
-            <p class="is-editable" contenteditable="true" data-rev-field="replyText">${escapeHtml(rev.reply?.text || '')}</p>
-          </div>
+          ${replyHtml}
 
-          <div class="review-card__admin-bar">
-            <select class="mini-select" style="max-width: 140px;" data-rev-source="${idx}" aria-label="Площадка">
-              <option value="domclick" ${rev.source === 'domclick' ? 'selected' : ''}>Домклик</option>
-              <option value="avito" ${rev.source === 'avito' ? 'selected' : ''}>Авито</option>
-            </select>
-            <button type="button" class="btn btn--surface btn--sm" data-rev-del="${idx}" style="min-height: 34px; color: var(--pn-red);">
-              Удалить
-            </button>
-          </div>
+          <a href="${escapeHtml(rev.sourceUrl || '#')}" target="_blank" rel="noopener noreferrer" class="review-card__link">
+            Оригинал на ${escapeHtml(rev.source === 'avito' ? 'Авито' : 'Домклик')} ↗
+          </a>
         </article>
       `;
       })
@@ -364,6 +415,17 @@
       text: el.querySelector('[data-step-field="text"]')?.textContent.trim() || '',
     }));
 
+    // Categories
+    if (categoriesChips) {
+      const existingCats = ensureOfferCategories();
+      siteData.offerCategories = Array.from(categoriesChips.querySelectorAll('[data-cat-idx]'))
+        .map((chip, i) => ({
+          id: existingCats[i]?.id || `cat-${Date.now()}-${i}`,
+          label: chip.querySelector('[data-cat-label]')?.textContent.trim() || existingCats[i]?.label || 'Город',
+        }))
+        .filter((c) => c.label.length > 0);
+    }
+
     // Offers
     siteData.offers = Array.from(offersGrid.querySelectorAll('[data-offer-idx]')).map((card, i) => {
       const prev = siteData.offers[i] || { id: `offer-${Date.now()}-${i}` };
@@ -372,36 +434,6 @@
         title: card.querySelector('[data-offer-field="title"]')?.textContent.trim() || '',
         subtitle: card.querySelector('[data-offer-field="subtitle"]')?.textContent.trim() || '',
         region: card.querySelector('[data-offer-region]')?.value || 'all',
-      };
-    });
-
-    // Reviews
-    reviewsData.reviews = Array.from(reviewsGrid.querySelectorAll('[data-rev-idx]')).map((card, i) => {
-      const prev = reviewsData.reviews[i] || { id: `rev-${Date.now()}-${i}` };
-      const getTxt = (f) => card.querySelector(`[data-rev-field="${f}"]`)?.textContent.trim() || '';
-      const source = card.querySelector('[data-rev-source]')?.value === 'avito' ? 'avito' : 'domclick';
-      const replyText = getTxt('replyText');
-
-      return {
-        ...prev,
-        source,
-        sourceLabel: source === 'avito' ? 'Авито' : 'Домклик',
-        author: getTxt('author'),
-        date: getTxt('date'),
-        dealInfo: getTxt('dealInfo'),
-        text: getTxt('text'),
-        rating: 5,
-        reply: replyText
-          ? {
-              author: siteData.profile?.name || 'Евгения Васильева',
-              date: prev.reply?.date || '',
-              text: replyText,
-            }
-          : null,
-        sourceUrl:
-          source === 'avito'
-            ? siteData.profile?.avitoUrl || 'https://www.avito.ru/brands/f4e15c75b1a8ec0bf5187af35655e05f'
-            : `${(siteData.profile?.domclickUrl || 'https://agencies.domclick.ru/agent/17272184').replace(/\/$/, '')}/reviews`,
       };
     });
   }
@@ -415,11 +447,6 @@
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(siteData),
-      });
-      await apiCall('save-reviews', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(reviewsData),
       });
       isDirty = false;
       setStatus('Опубликовано на сайте!', 'ok');
@@ -525,6 +552,55 @@
       e.preventDefault();
       portraitZone.classList.remove('drop-active');
       handlePortraitFile(e.dataTransfer?.files?.[0]);
+    });
+
+    // Manage Cities / Categories (add, rename, delete)
+    function addNewCategory() {
+      const label = (newCategoryInput?.value || '').trim();
+      if (!label) return;
+      syncAllFromPage();
+      const cats = ensureOfferCategories();
+      const id = `city-${Date.now().toString(36)}`;
+      cats.push({ id, label });
+      newCategoryInput.value = '';
+      renderCategories();
+      renderOffers();
+      pushHistorySnapshot();
+      markDirty();
+      setStatus(`Добавлен город «${label}» — нажмите «Сохранить на сайт»`, 'dirty');
+    }
+
+    addCategoryBtn?.addEventListener('click', addNewCategory);
+    newCategoryInput?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        addNewCategory();
+      }
+    });
+
+    categoriesChips?.addEventListener('click', (e) => {
+      const del = e.target.closest('[data-cat-del]');
+      if (!del) return;
+      syncAllFromPage();
+      const idx = Number(del.dataset.catDel);
+      const [removed] = siteData.offerCategories.splice(idx, 1);
+      if (removed) {
+        siteData.offers.forEach((o) => {
+          if (o.region === removed.id) o.region = 'all';
+        });
+      }
+      renderCategories();
+      renderOffers();
+      pushHistorySnapshot();
+      markDirty();
+    });
+
+    categoriesChips?.addEventListener('focusout', (e) => {
+      if (e.target.matches('[data-cat-label]')) {
+        syncAllFromPage();
+        renderOffers();
+        pushHistorySnapshot();
+      }
     });
 
     // Bulk multi-file upload into «Актуальные предложения»
@@ -653,48 +729,22 @@
       }
     });
 
-    // Add / edit / delete reviews
-    document.getElementById('addReviewBtn').addEventListener('click', () => {
-      syncAllFromPage();
-      reviewsData.reviews.unshift({
-        id: `rev-${Date.now()}`,
-        source: 'domclick',
-        sourceLabel: 'Домклик',
-        author: 'Имя клиента',
-        rating: 5,
-        date: 'Сегодня',
-        dealInfo: 'Подтверждённая сделка',
-        text: 'Напишите здесь текст отзыва клиента…',
-        reply: {
-          author: siteData.profile?.name || 'Евгения Васильева',
-          date: '',
-          text: 'Спасибо за отзыв!',
-        },
-        sourceUrl: 'https://agencies.domclick.ru/agent/17272184/reviews',
-      });
-      renderReviews();
-      pushHistorySnapshot();
-      markDirty();
-    });
-
-    reviewsGrid.addEventListener('change', (e) => {
-      const sel = e.target.closest('[data-rev-source]');
-      if (sel) {
-        syncAllFromPage();
-        renderReviews();
-        pushHistorySnapshot();
-        markDirty();
-      }
-    });
-
-    reviewsGrid.addEventListener('click', (e) => {
-      const del = e.target.closest('[data-rev-del]');
-      if (del) {
-        syncAllFromPage();
-        reviewsData.reviews.splice(Number(del.dataset.revDel), 1);
-        renderReviews();
-        pushHistorySnapshot();
-        markDirty();
+    // Sync reviews on demand from Domclick & Avito
+    const syncReviewsBtn = document.getElementById('syncReviewsBtn');
+    syncReviewsBtn?.addEventListener('click', async () => {
+      syncReviewsBtn.disabled = true;
+      setStatus('Обновляем отзывы с Домклик и Авито…');
+      try {
+        const res = await apiCall('sync-reviews', { method: 'POST' });
+        if (res.reviews) {
+          reviewsData = res.reviews;
+          renderReviews();
+        }
+        setStatus('Отзывы обновлены с Домклик и Авито', 'ok');
+      } catch (err) {
+        setStatus(`Не удалось обновить отзывы: ${err.message}`, 'dirty');
+      } finally {
+        syncReviewsBtn.disabled = false;
       }
     });
 
@@ -723,6 +773,7 @@
 
     hydrateStaticBindings();
     renderServices();
+    renderCategories();
     renderOffers();
     renderProcessSteps();
     renderReviews();
