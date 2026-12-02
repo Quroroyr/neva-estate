@@ -25,8 +25,74 @@
   const newCategoryInput = document.getElementById('newCategoryInput');
   const addCategoryBtn = document.getElementById('addCategoryBtn');
   const offersGrid = document.getElementById('offersGrid');
-  const processStepsList = document.getElementById('processStepsList');
+  const processGroupsEditor = document.getElementById('processGroupsEditor');
   const reviewsGrid = document.getElementById('reviewsGrid');
+
+  const DEFAULT_PROCESS_BLOCKS = [
+    {
+      id: 'sell',
+      badge: 'Продажа квартиры',
+      title: 'Как проходит продажа квартиры',
+      desc: 'От точной оценки и подготовки объекта до безопасного получения денег и передачи ключей.',
+      steps: [
+        {
+          title: 'Оценка и стратегия продажи',
+          text: 'Анализирую рынок и реальные сделки в вашем районе, определяю оптимальную цену и сроки продажи, проверяю комплект документов заранее.',
+        },
+        {
+          title: 'Подготовка и упаковка объекта',
+          text: 'Даю рекомендации по предпродажной подготовке, организую профессиональную фотосъёмку и оформляю сильное объявление.',
+        },
+        {
+          title: 'Реклама, показы и отбор покупателей',
+          text: 'Размещаю объект на ключевых площадках, принимаю все звонки, провожу показы и проверяю платёжеспособность и ипотечное одобрение покупателей.',
+        },
+        {
+          title: 'Торг, аванс и подготовка сделки',
+          text: 'Отстаиваю вашу цену в переговорах, фиксирую договорённости авансом или задатком, готовлю договор купли-продажи и согласовываю схему расчётов.',
+        },
+        {
+          title: 'Сделка, расчёты и передача ключей',
+          text: 'Лично сопровождаю подписание, безопасные расчёты (аккредитив или СБР), регистрацию перехода права и подписание акта приёма-передачи.',
+        },
+      ],
+    },
+    {
+      id: 'buy',
+      badge: 'Покупка квартиры',
+      title: 'Как проходит покупка квартиры',
+      desc: 'Новостройки и вторичный рынок СПб и ЛО — от подбора и проверки объекта до получения ключей.',
+      steps: [
+        {
+          title: 'Разбор задачи, бюджета и ипотеки',
+          text: 'Обсуждаем цель покупки, районы, сроки и бюджет. При необходимости сразу рассчитываю платёж и помогаю одобрить ипотеку, включая маткапитал и сертификаты.',
+        },
+        {
+          title: 'Подбор вариантов без «пустых» показов',
+          text: 'Формирую подборку проверенных новостроек или вторичных квартир под ваши параметры — сравниваю застройщиков, планировки, цены и условия оплаты.',
+        },
+        {
+          title: 'Просмотры и юридическая проверка',
+          text: 'Организую показы, проверяю историю собственности, документы продавца, обременения и риски ещё до внесения аванса.',
+        },
+        {
+          title: 'Торг, страховка и договор (ДКП / ДДУ)',
+          text: 'Согласовываю лучшие условия и скидки, оформляю ипотечное страхование без переплат и проверяю каждый пункт договора.',
+        },
+        {
+          title: 'Сделка, регистрация и приёмка ключей',
+          text: 'Лично сопровождаю подписание, безопасные расчёты, регистрацию права собственности и передачу ключей с актом приёма-передачи.',
+        },
+      ],
+    },
+  ];
+
+  function ensureProcessBlocks() {
+    if (!Array.isArray(siteData.processBlocks) || siteData.processBlocks.length === 0) {
+      siteData.processBlocks = JSON.parse(JSON.stringify(DEFAULT_PROCESS_BLOCKS));
+    }
+    return siteData.processBlocks;
+  }
 
   function ensureOfferCategories() {
     if (!Array.isArray(siteData.offerCategories) || siteData.offerCategories.length === 0) {
@@ -259,17 +325,38 @@
   }
 
   function renderProcessSteps() {
-    const steps = siteData.processSteps || [];
-    processStepsList.innerHTML = steps
-      .map(
-        (st, idx) => `
-      <li class="process-step is-reached" data-step-idx="${idx}">
-        <span class="process-step__num tabular">${idx + 1}</span>
-        <h3 class="process-step__title is-editable" contenteditable="true" data-step-field="title">${escapeHtml(st.title)}</h3>
-        <p class="process-step__text is-editable" contenteditable="true" data-step-field="text">${escapeHtml(st.text)}</p>
-      </li>
-    `
-      )
+    if (!processGroupsEditor) return;
+    const blocks = ensureProcessBlocks();
+    processGroupsEditor.innerHTML = blocks
+      .map((block, gIdx) => {
+        const stepsHtml = (Array.isArray(block.steps) ? block.steps : [])
+          .map(
+            (st, sIdx) => `
+          <li class="process-step is-reached" data-step-idx="${sIdx}">
+            <span class="process-step__num tabular">${sIdx + 1}</span>
+            <h4 class="process-step__title is-editable" contenteditable="true" data-step-field="title">${escapeHtml(st.title || '')}</h4>
+            <p class="process-step__text is-editable" contenteditable="true" data-step-field="text">${escapeHtml(st.text || '')}</p>
+          </li>
+        `
+          )
+          .join('');
+
+        return `
+      <article class="process-group" data-group-idx="${gIdx}">
+        <div class="process-group__head">
+          <span class="process-group__badge">${escapeHtml(block.badge || '')}</span>
+          <h3 class="process-group__title is-editable" contenteditable="true" data-group-field="title">${escapeHtml(block.title || '')}</h3>
+          <p class="process-group__desc is-editable" contenteditable="true" data-group-field="desc">${escapeHtml(block.desc || '')}</p>
+        </div>
+        <div class="process-track-wrap">
+          <div class="process-rail" aria-hidden="true">
+            <div class="process-rail__fill" style="--timeline-progress: 1;"></div>
+          </div>
+          <ol class="process-steps">${stepsHtml}</ol>
+        </div>
+      </article>
+    `;
+      })
       .join('');
   }
 
@@ -408,12 +495,25 @@
       text: el.querySelector('[data-srv-field="text"]')?.textContent.trim() || '',
     }));
 
-    // Process steps
-    siteData.processSteps = Array.from(processStepsList.querySelectorAll('[data-step-idx]')).map((el, i) => ({
-      ...(siteData.processSteps[i] || {}),
-      title: el.querySelector('[data-step-field="title"]')?.textContent.trim() || '',
-      text: el.querySelector('[data-step-field="text"]')?.textContent.trim() || '',
-    }));
+    // Process blocks (sell & buy)
+    if (processGroupsEditor) {
+      const existingBlocks = ensureProcessBlocks();
+      siteData.processBlocks = Array.from(processGroupsEditor.querySelectorAll('[data-group-idx]')).map((groupEl, gIdx) => {
+        const prevBlock = existingBlocks[gIdx] || {};
+        const prevSteps = Array.isArray(prevBlock.steps) ? prevBlock.steps : [];
+        return {
+          ...prevBlock,
+          title: groupEl.querySelector('[data-group-field="title"]')?.textContent.trim() || prevBlock.title || '',
+          desc: groupEl.querySelector('[data-group-field="desc"]')?.textContent.trim() || prevBlock.desc || '',
+          steps: Array.from(groupEl.querySelectorAll('[data-step-idx]')).map((stepEl, sIdx) => ({
+            ...(prevSteps[sIdx] || {}),
+            title: stepEl.querySelector('[data-step-field="title"]')?.textContent.trim() || '',
+            text: stepEl.querySelector('[data-step-field="text"]')?.textContent.trim() || '',
+          })),
+        };
+      });
+      delete siteData.processSteps;
+    }
 
     // Categories
     if (categoriesChips) {

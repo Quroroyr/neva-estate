@@ -127,6 +127,54 @@
   }
 
   /* --------------------------------------------------------------------------
+     0. Theme Switch (Light / Dark with localStorage persistence)
+     -------------------------------------------------------------------------- */
+  function initThemeToggle() {
+    const toggleBtn = document.getElementById('themeToggle');
+    const themeColorMeta = document.getElementById('themeColorMeta');
+    const root = document.documentElement;
+    if (!toggleBtn) return;
+
+    let transitionTimer = null;
+
+    function applyTheme(isDark, animate) {
+      if (animate && !prefersReducedMotion) {
+        root.classList.add('theme-transition');
+        clearTimeout(transitionTimer);
+        transitionTimer = window.setTimeout(() => {
+          root.classList.remove('theme-transition');
+        }, 260);
+      }
+
+      if (isDark) {
+        root.setAttribute('data-theme', 'dark');
+      } else {
+        root.removeAttribute('data-theme');
+      }
+
+      toggleBtn.setAttribute('aria-checked', String(isDark));
+      toggleBtn.setAttribute('aria-label', isDark ? 'Включить светлую тему' : 'Включить тёмную тему');
+      toggleBtn.setAttribute('title', isDark ? 'Светлая тема' : 'Тёмная тема');
+      if (themeColorMeta) {
+        themeColorMeta.setAttribute('content', isDark ? '#111214' : '#FFFFFF');
+      }
+    }
+
+    const initialDark = root.getAttribute('data-theme') === 'dark';
+    applyTheme(initialDark, false);
+
+    toggleBtn.addEventListener('click', () => {
+      const nextDark = root.getAttribute('data-theme') !== 'dark';
+      applyTheme(nextDark, true);
+      try {
+        localStorage.setItem('neva-theme', nextDark ? 'dark' : 'light');
+      } catch {
+        // Ignore storage errors in private mode
+      }
+    });
+  }
+
+  /* --------------------------------------------------------------------------
      1. Progressive Reveal Animations & Number Counters
      -------------------------------------------------------------------------- */
   function initReveals() {
@@ -195,9 +243,6 @@
     const progressBar = document.getElementById('scrollProgress');
     const header = document.getElementById('siteHeader');
     const portrait = document.getElementById('portraitFrame');
-    const processSection = document.getElementById('processSection');
-    const processFill = document.getElementById('processRailFill');
-    const processSteps = Array.from(document.querySelectorAll('.process-step'));
     const quickDock = document.getElementById('quickDock');
     const contactsSec = document.getElementById('contacts');
     const footerEl = document.querySelector('.site-footer');
@@ -236,18 +281,22 @@
         portrait.style.setProperty('--parallax-y', `${offset}px`);
       }
 
-      if (processSection && processFill) {
-        const rect = processSection.getBoundingClientRect();
-        const vh = window.innerHeight;
+      const processTracks = document.querySelectorAll('.process-track-wrap');
+      processTracks.forEach((track) => {
+        const fill = track.querySelector('.process-rail__fill');
+        const steps = Array.from(track.querySelectorAll('.process-step'));
+        if (!fill || steps.length === 0) return;
+
+        const rect = track.getBoundingClientRect();
         const raw = (vh * 0.72 - rect.top) / Math.max(1, rect.height + vh * 0.2);
         const clamped = Math.max(0.08, Math.min(1, raw));
-        processFill.style.setProperty('--timeline-progress', clamped.toFixed(3));
+        fill.style.setProperty('--timeline-progress', clamped.toFixed(3));
 
-        const activeCount = Math.max(1, Math.min(processSteps.length, Math.ceil(clamped * processSteps.length)));
-        processSteps.forEach((step, index) => {
+        const activeCount = Math.max(1, Math.min(steps.length, Math.ceil(clamped * steps.length)));
+        steps.forEach((step, index) => {
           step.classList.toggle('is-reached', index < activeCount);
         });
-      }
+      });
 
       // Active header nav item
       let currentId = '';
@@ -833,7 +882,48 @@
         });
       }
 
-      if (Array.isArray(data.processSteps)) {
+      const processGroupsEl = document.getElementById('processGroups');
+      if (processGroupsEl && Array.isArray(data.processBlocks) && data.processBlocks.length > 0) {
+        processGroupsEl.innerHTML = data.processBlocks
+          .map((block) => {
+            const stepsHtml = (Array.isArray(block.steps) ? block.steps : [])
+              .map(
+                (st, idx) => `
+                  <li class="process-step${idx === 0 ? ' is-reached' : ''}" data-step="${idx + 1}">
+                    <span class="process-step__num tabular">${idx + 1}</span>
+                    <h4 class="process-step__title">${escapeHtml(st.title || '')}</h4>
+                    <p class="process-step__text">${escapeHtml(st.text || '')}</p>
+                  </li>
+                `
+              )
+              .join('');
+
+            const badgeHtml = block.badge
+              ? `<span class="process-group__badge">${escapeHtml(block.badge)}</span>`
+              : '';
+            const descHtml = block.desc
+              ? `<p class="process-group__desc">${escapeHtml(block.desc)}</p>`
+              : '';
+
+            return `
+              <article class="process-group" data-process-group="${escapeHtml(block.id || '')}">
+                <div class="process-group__head">
+                  ${badgeHtml}
+                  <h3 class="process-group__title">${escapeHtml(block.title || '')}</h3>
+                  ${descHtml}
+                </div>
+                <div class="process-track-wrap">
+                  <div class="process-rail" aria-hidden="true">
+                    <div class="process-rail__fill"></div>
+                  </div>
+                  <ol class="process-steps">${stepsHtml}</ol>
+                </div>
+              </article>
+            `;
+          })
+          .join('');
+        window.dispatchEvent(new Event('scroll'));
+      } else if (Array.isArray(data.processSteps)) {
         const steps = document.querySelectorAll('#process .process-step');
         data.processSteps.forEach((st, idx) => {
           const el = steps[idx];
@@ -920,6 +1010,7 @@
      Bootstrap
      -------------------------------------------------------------------------- */
   document.addEventListener('DOMContentLoaded', () => {
+    initThemeToggle();
     initReveals();
     initScrollChoreography();
     initGoalSwitcher();

@@ -14,6 +14,18 @@
     content="Подбор новостроек в Санкт-Петербурге и ЛО, сопровождение сделок на вторичном рынке, ипотека и страхование. Рейтинг 5,0 на Домклик и Авито."
   />
   <meta property="og:image" content="assets/portrait.png" />
+  <meta name="theme-color" content="#FFFFFF" id="themeColorMeta" />
+  <script>
+    (() => {
+      try {
+        if (localStorage.getItem('neva-theme') === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          const meta = document.getElementById('themeColorMeta');
+          if (meta) meta.setAttribute('content', '#111214');
+        }
+      } catch {}
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -50,6 +62,26 @@
       </nav>
 
       <div class="header-actions">
+        <button
+          type="button"
+          class="theme-switch"
+          id="themeToggle"
+          role="switch"
+          aria-checked="false"
+          aria-label="Включить тёмную тему"
+          title="Тёмная тема"
+        >
+          <span class="theme-switch__track" aria-hidden="true">
+            <svg class="theme-switch__icon theme-switch__icon--sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+            </svg>
+            <svg class="theme-switch__icon theme-switch__icon--moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+            <span class="theme-switch__thumb"></span>
+          </span>
+        </button>
         <a href="tel:+79921249022" class="header-phone">
           <span class="header-phone__num tabular">+7 992 124-90-22</span>
           <span class="header-phone__city">
@@ -493,60 +525,126 @@
       </div>
     </section>
 
-    <!-- Deal Process Timeline (Scroll-Driven Red Progress Rail) -->
+    <!-- Deal Process Timelines (Sell & Buy — Scroll-Driven Red Progress Rails) -->
     <section class="section" id="process">
       <div class="container">
         <div class="section-head" data-reveal>
           <div>
             <h2 class="section-title">Как проходит сделка</h2>
             <p class="section-desc">
-              Прозрачная последовательность без скрытых этапов и неожиданных условий — вы понимаете каждый шаг заранее.
+              Для продажи и покупки квартиры действуют разные этапы — ниже прозрачный маршрут для каждой задачи.
             </p>
           </div>
         </div>
 
-        <div class="process-track-wrap" id="processSection">
-          <div class="process-rail" aria-hidden="true">
-            <div class="process-rail__fill" id="processRailFill"></div>
-          </div>
+        <div class="process-groups" id="processGroups">
+          <article class="process-group" data-process-group="sell">
+            <div class="process-group__head" data-reveal>
+              <span class="process-group__badge">Продажа квартиры</span>
+              <h3 class="process-group__title">Как проходит продажа квартиры</h3>
+              <p class="process-group__desc">
+                От точной оценки и подготовки объекта до безопасного получения денег и передачи ключей.
+              </p>
+            </div>
 
-          <ol class="process-steps">
-            <li class="process-step is-reached" data-step="1" data-reveal>
-              <span class="process-step__num tabular">1</span>
-              <h3 class="process-step__title">Разбор задачи и бюджета</h3>
-              <p class="process-step__text">
-                Обсуждаем цель покупки или продажи, сроки, локации и финансовые параметры. При необходимости сразу оцениваем ипотечные возможности.
+            <div class="process-track-wrap">
+              <div class="process-rail" aria-hidden="true">
+                <div class="process-rail__fill"></div>
+              </div>
+
+              <ol class="process-steps">
+                <li class="process-step is-reached" data-step="1" data-reveal>
+                  <span class="process-step__num tabular">1</span>
+                  <h4 class="process-step__title">Оценка и стратегия продажи</h4>
+                  <p class="process-step__text">
+                    Анализирую рынок и реальные сделки в вашем районе, определяю оптимальную цену и сроки продажи, проверяю комплект документов заранее.
+                  </p>
+                </li>
+                <li class="process-step" data-step="2" data-reveal style="--reveal-delay: 70ms">
+                  <span class="process-step__num tabular">2</span>
+                  <h4 class="process-step__title">Подготовка и упаковка объекта</h4>
+                  <p class="process-step__text">
+                    Даю рекомендации по предпродажной подготовке, организую профессиональную фотосъёмку и оформляю сильное объявление.
+                  </p>
+                </li>
+                <li class="process-step" data-step="3" data-reveal style="--reveal-delay: 140ms">
+                  <span class="process-step__num tabular">3</span>
+                  <h4 class="process-step__title">Реклама, показы и отбор покупателей</h4>
+                  <p class="process-step__text">
+                    Размещаю объект на ключевых площадках, принимаю все звонки, провожу показы и проверяю платёжеспособность и ипотечное одобрение покупателей.
+                  </p>
+                </li>
+                <li class="process-step" data-step="4" data-reveal style="--reveal-delay: 210ms">
+                  <span class="process-step__num tabular">4</span>
+                  <h4 class="process-step__title">Торг, аванс и подготовка сделки</h4>
+                  <p class="process-step__text">
+                    Отстаиваю вашу цену в переговорах, фиксирую договорённости авансом или задатком, готовлю договор купли-продажи и согласовываю схему расчётов.
+                  </p>
+                </li>
+                <li class="process-step" data-step="5" data-reveal style="--reveal-delay: 280ms">
+                  <span class="process-step__num tabular">5</span>
+                  <h4 class="process-step__title">Сделка, расчёты и передача ключей</h4>
+                  <p class="process-step__text">
+                    Лично сопровождаю подписание, безопасные расчёты (аккредитив или СБР), регистрацию перехода права и подписание акта приёма-передачи.
+                  </p>
+                </li>
+              </ol>
+            </div>
+          </article>
+
+          <article class="process-group" data-process-group="buy">
+            <div class="process-group__head" data-reveal>
+              <span class="process-group__badge">Покупка квартиры</span>
+              <h3 class="process-group__title">Как проходит покупка квартиры</h3>
+              <p class="process-group__desc">
+                Новостройки и вторичный рынок СПб и ЛО — от подбора и проверки объекта до получения ключей.
               </p>
-            </li>
-            <li class="process-step" data-step="2" data-reveal style="--reveal-delay: 70ms">
-              <span class="process-step__num tabular">2</span>
-              <h3 class="process-step__title">Подбор или оценка объекта</h3>
-              <p class="process-step__text">
-                Формирую подборку релевантных новостроек или вторичных квартир без «пустых» вариантов. Для продавцов — точная аналитика цены и упаковка объекта.
-              </p>
-            </li>
-            <li class="process-step" data-step="3" data-reveal style="--reveal-delay: 140ms">
-              <span class="process-step__num tabular">3</span>
-              <h3 class="process-step__title">Показы и проверка</h3>
-              <p class="process-step__text">
-                Организую просмотры, проверяю документы, историю собственности, обременения и условия застройщика или продавца.
-              </p>
-            </li>
-            <li class="process-step" data-step="4" data-reveal style="--reveal-delay: 210ms">
-              <span class="process-step__num tabular">4</span>
-              <h3 class="process-step__title">Ипотека, торг и ДКП</h3>
-              <p class="process-step__text">
-                Согласовываю лучшие условия, помогаю с одобрением ипотеки, страховкой и подготовкой договора купли-продажи.
-              </p>
-            </li>
-            <li class="process-step" data-step="5" data-reveal style="--reveal-delay: 280ms">
-              <span class="process-step__num tabular">5</span>
-              <h3 class="process-step__title">Сделка и передача ключей</h3>
-              <p class="process-step__text">
-                Лично сопровождаю подписание, безопасные расчёты, регистрацию права собственности и подписание акта приёма-передачи.
-              </p>
-            </li>
-          </ol>
+            </div>
+
+            <div class="process-track-wrap">
+              <div class="process-rail" aria-hidden="true">
+                <div class="process-rail__fill"></div>
+              </div>
+
+              <ol class="process-steps">
+                <li class="process-step is-reached" data-step="1" data-reveal>
+                  <span class="process-step__num tabular">1</span>
+                  <h4 class="process-step__title">Разбор задачи, бюджета и ипотеки</h4>
+                  <p class="process-step__text">
+                    Обсуждаем цель покупки, районы, сроки и бюджет. При необходимости сразу рассчитываю платёж и помогаю одобрить ипотеку, включая маткапитал и сертификаты.
+                  </p>
+                </li>
+                <li class="process-step" data-step="2" data-reveal style="--reveal-delay: 70ms">
+                  <span class="process-step__num tabular">2</span>
+                  <h4 class="process-step__title">Подбор вариантов без «пустых» показов</h4>
+                  <p class="process-step__text">
+                    Формирую подборку проверенных новостроек или вторичных квартир под ваши параметры — сравниваю застройщиков, планировки, цены и условия оплаты.
+                  </p>
+                </li>
+                <li class="process-step" data-step="3" data-reveal style="--reveal-delay: 140ms">
+                  <span class="process-step__num tabular">3</span>
+                  <h4 class="process-step__title">Просмотры и юридическая проверка</h4>
+                  <p class="process-step__text">
+                    Организую показы, проверяю историю собственности, документы продавца, обременения и риски ещё до внесения аванса.
+                  </p>
+                </li>
+                <li class="process-step" data-step="4" data-reveal style="--reveal-delay: 210ms">
+                  <span class="process-step__num tabular">4</span>
+                  <h4 class="process-step__title">Торг, страховка и договор (ДКП / ДДУ)</h4>
+                  <p class="process-step__text">
+                    Согласовываю лучшие условия и скидки, оформляю ипотечное страхование без переплат и проверяю каждый пункт договора.
+                  </p>
+                </li>
+                <li class="process-step" data-step="5" data-reveal style="--reveal-delay: 280ms">
+                  <span class="process-step__num tabular">5</span>
+                  <h4 class="process-step__title">Сделка, регистрация и приёмка ключей</h4>
+                  <p class="process-step__text">
+                    Лично сопровождаю подписание, безопасные расчёты, регистрацию права собственности и передачу ключей с актом приёма-передачи.
+                  </p>
+                </li>
+              </ol>
+            </div>
+          </article>
         </div>
       </div>
     </section>
