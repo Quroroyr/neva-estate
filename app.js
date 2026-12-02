@@ -886,6 +886,46 @@
       if (processGroupsEl && Array.isArray(data.processBlocks) && data.processBlocks.length > 0) {
         processGroupsEl.innerHTML = data.processBlocks
           .map((block) => {
+            const badgeHtml = block.badge
+              ? `<span class="process-group__badge">${escapeHtml(block.badge)}</span>`
+              : '';
+            const descHtml = block.desc
+              ? `<p class="process-group__desc">${escapeHtml(block.desc)}</p>`
+              : '';
+            const isLedger = block.layout === 'ledger' || block.id === 'buy';
+
+            if (isLedger) {
+              const noteHtml =
+                block.noteTitle || block.noteText
+                  ? `<div class="process-ledger-note">${block.noteTitle ? `<strong>${escapeHtml(block.noteTitle)}</strong>` : ''}${escapeHtml(block.noteText || '')}</div>`
+                  : '';
+              const rowsHtml = (Array.isArray(block.steps) ? block.steps : [])
+                .map(
+                  (st, idx) => `
+                  <li class="process-ledger-row" data-step="${idx + 1}">
+                    <span class="process-ledger-row__num tabular">${String(idx + 1).padStart(2, '0')}</span>
+                    <div>
+                      <h4 class="process-ledger-row__title">${escapeHtml(st.title || '')}</h4>
+                      <p class="process-ledger-row__text">${escapeHtml(st.text || '')}</p>
+                    </div>
+                  </li>
+                `
+                )
+                .join('');
+
+              return `
+                <article class="process-group process-group--ledger" data-process-group="${escapeHtml(block.id || '')}">
+                  <div class="process-ledger-aside">
+                    ${badgeHtml}
+                    <h3 class="process-group__title">${escapeHtml(block.title || '')}</h3>
+                    ${descHtml}
+                    ${noteHtml}
+                  </div>
+                  <ol class="process-ledger-list">${rowsHtml}</ol>
+                </article>
+              `;
+            }
+
             const stepsHtml = (Array.isArray(block.steps) ? block.steps : [])
               .map(
                 (st, idx) => `
@@ -897,13 +937,6 @@
                 `
               )
               .join('');
-
-            const badgeHtml = block.badge
-              ? `<span class="process-group__badge">${escapeHtml(block.badge)}</span>`
-              : '';
-            const descHtml = block.desc
-              ? `<p class="process-group__desc">${escapeHtml(block.desc)}</p>`
-              : '';
 
             return `
               <article class="process-group" data-process-group="${escapeHtml(block.id || '')}">

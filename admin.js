@@ -31,6 +31,7 @@
   const DEFAULT_PROCESS_BLOCKS = [
     {
       id: 'sell',
+      layout: 'timeline',
       badge: 'Продажа квартиры',
       title: 'Как проходит продажа квартиры',
       desc: 'От точной оценки и подготовки объекта до безопасного получения денег и передачи ключей.',
@@ -59,9 +60,12 @@
     },
     {
       id: 'buy',
+      layout: 'ledger',
       badge: 'Покупка квартиры',
       title: 'Как проходит покупка квартиры',
       desc: 'Новостройки и вторичный рынок СПб и ЛО — от подбора и проверки объекта до получения ключей.',
+      noteTitle: 'Без суеты и скрытых рисков',
+      noteText: 'Новостройки по цене застройщика (0% комиссии). На вторичке проверяю объект и продавца до аванса.',
       steps: [
         {
           title: 'Разбор задачи, бюджета и ипотеки',
@@ -329,6 +333,38 @@
     const blocks = ensureProcessBlocks();
     processGroupsEditor.innerHTML = blocks
       .map((block, gIdx) => {
+        const isLedger = block.layout === 'ledger' || block.id === 'buy';
+        if (isLedger) {
+          const rowsHtml = (Array.isArray(block.steps) ? block.steps : [])
+            .map(
+              (st, sIdx) => `
+            <li class="process-ledger-row" data-step-idx="${sIdx}">
+              <span class="process-ledger-row__num tabular">${String(sIdx + 1).padStart(2, '0')}</span>
+              <div>
+                <h4 class="process-ledger-row__title is-editable" contenteditable="true" data-step-field="title">${escapeHtml(st.title || '')}</h4>
+                <p class="process-ledger-row__text is-editable" contenteditable="true" data-step-field="text">${escapeHtml(st.text || '')}</p>
+              </div>
+            </li>
+          `
+            )
+            .join('');
+
+          return `
+        <article class="process-group process-group--ledger" data-group-idx="${gIdx}">
+          <div class="process-ledger-aside">
+            <span class="process-group__badge">${escapeHtml(block.badge || '')}</span>
+            <h3 class="process-group__title is-editable" contenteditable="true" data-group-field="title">${escapeHtml(block.title || '')}</h3>
+            <p class="process-group__desc is-editable" contenteditable="true" data-group-field="desc">${escapeHtml(block.desc || '')}</p>
+            <div class="process-ledger-note">
+              <strong class="is-editable" contenteditable="true" data-group-field="noteTitle">${escapeHtml(block.noteTitle || 'Без суеты и скрытых рисков')}</strong>
+              <span class="is-editable" contenteditable="true" data-group-field="noteText">${escapeHtml(block.noteText || 'Новостройки по цене застройщика (0% комиссии). На вторичке проверяю объект и продавца до аванса.')}</span>
+            </div>
+          </div>
+          <ol class="process-ledger-list">${rowsHtml}</ol>
+        </article>
+      `;
+        }
+
         const stepsHtml = (Array.isArray(block.steps) ? block.steps : [])
           .map(
             (st, sIdx) => `
@@ -501,7 +537,9 @@
       siteData.processBlocks = Array.from(processGroupsEditor.querySelectorAll('[data-group-idx]')).map((groupEl, gIdx) => {
         const prevBlock = existingBlocks[gIdx] || {};
         const prevSteps = Array.isArray(prevBlock.steps) ? prevBlock.steps : [];
-        return {
+        const noteTitleEl = groupEl.querySelector('[data-group-field="noteTitle"]');
+        const noteTextEl = groupEl.querySelector('[data-group-field="noteText"]');
+        const updated = {
           ...prevBlock,
           title: groupEl.querySelector('[data-group-field="title"]')?.textContent.trim() || prevBlock.title || '',
           desc: groupEl.querySelector('[data-group-field="desc"]')?.textContent.trim() || prevBlock.desc || '',
@@ -511,6 +549,9 @@
             text: stepEl.querySelector('[data-step-field="text"]')?.textContent.trim() || '',
           })),
         };
+        if (noteTitleEl) updated.noteTitle = noteTitleEl.textContent.trim();
+        if (noteTextEl) updated.noteText = noteTextEl.textContent.trim();
+        return updated;
       });
       delete siteData.processSteps;
     }
