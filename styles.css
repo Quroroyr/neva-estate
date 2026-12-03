@@ -66,6 +66,24 @@
   --dur-fast: 200ms;
   --dur-base: 380ms;
   --dur-slow: 720ms;
+
+  /* Design Engineering Tokens (emil-design-eng) */
+  --emil-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --emil-radius-outer: 16px;
+  --emil-radius-mid: 10px;
+  --emil-radius-inner: 8px;
+  --emil-shadow-card:
+    0 0 0 1px rgba(17, 24, 39, 0.06),
+    0 1px 2px rgba(17, 24, 39, 0.04),
+    0 8px 24px -6px rgba(17, 24, 39, 0.06);
+  --emil-shadow-card-hover:
+    0 0 0 1px rgba(17, 24, 39, 0.11),
+    0 4px 10px rgba(17, 24, 39, 0.05),
+    0 16px 36px -8px rgba(17, 24, 39, 0.10);
+  --emil-shadow-control:
+    0 0 0 1px rgba(17, 24, 39, 0.08),
+    0 1px 2px rgba(17, 24, 39, 0.05);
+  --emil-photo-ring: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
 }
 
 /* Dark Theme Palette (pn.ru graphite architecture) */
@@ -106,6 +124,21 @@ html[data-theme="dark"] {
   --messenger-wa: #34D06E;
   --messenger-wa-bg: rgba(22, 156, 72, 0.18);
   --messenger-wa-ink: #57DC88;
+
+  /* Dark Design Engineering Tokens */
+  --emil-shadow-card:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 0 0 1px rgba(255, 255, 255, 0.07),
+    0 12px 32px -10px rgba(0, 0, 0, 0.45);
+  --emil-shadow-card-hover:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    0 0 0 1px rgba(255, 255, 255, 0.14),
+    0 18px 42px -10px rgba(0, 0, 0, 0.62);
+  --emil-shadow-control:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 0 0 1px rgba(255, 255, 255, 0.09),
+    0 2px 6px rgba(0, 0, 0, 0.35);
+  --emil-photo-ring: inset 0 0 0 1px rgba(255, 255, 255, 0.10);
 }
 
 html.theme-transition,
@@ -2575,6 +2608,230 @@ html[data-theme="dark"] .composer-card {
   }
 }
 
+/* ==========================================================================
+   Design Engineering Craft Layer (emil-design-eng)
+   ========================================================================== */
+
+/* Typography Polish: text-wrap & optical tracking */
+.hero-title,
+.section-title,
+.process-group__title,
+h3,
+h4 {
+  text-wrap: balance;
+}
+
+.hero-title {
+  letter-spacing: -0.03em;
+}
+
+.section-title {
+  letter-spacing: -0.025em;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/* Concentric Border Radii + Shadow-as-Border */
+.goal-panel,
+.offer-card,
+.process-group,
+.process-group--ledger,
+.platform-score-card,
+.review-card,
+.composer-card,
+.portrait-frame {
+  border-radius: var(--emil-radius-outer);
+  border-color: transparent;
+  box-shadow: var(--emil-shadow-card);
+}
+
+.metric-card,
+.portrait-caption,
+.direct-phone-box {
+  border-radius: var(--emil-radius-mid);
+  border-color: transparent;
+  box-shadow: var(--emil-shadow-card);
+}
+
+.process-ledger-note,
+.review-reply {
+  border-radius: var(--emil-radius-mid);
+}
+
+.offer-card__poster {
+  border-radius: 12px 12px 0 0;
+}
+
+.btn,
+.filter-tabs,
+.channel-tile,
+.field input,
+.field select,
+.field textarea,
+.process-step__num,
+.process-group__badge,
+.source-badge,
+.service-cell__icon {
+  border-radius: var(--emil-radius-inner);
+}
+
+/* Filter Tabs: crisp pill container with high-contrast solid active tab */
+.filter-tabs {
+  padding: 4px;
+  border-color: transparent;
+  box-shadow: var(--emil-shadow-control);
+  background-color: var(--pn-surface);
+}
+
+.filter-tab {
+  border-radius: 6px;
+}
+
+.filter-tab.is-active {
+  background-color: var(--pn-red);
+  color: var(--pn-on-red);
+  box-shadow: 0 2px 8px rgba(226, 34, 28, 0.25);
+}
+
+/* Optical Inner Rim on Photography */
+.portrait-frame::after,
+.offer-card__poster::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: var(--emil-photo-ring);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Tactile Press Physics (scale(0.97) instead of harsh jump) */
+.btn,
+.goal-tab,
+.filter-tab,
+.offer-card,
+.channel-tile,
+.quick-dock__btn,
+.theme-switch {
+  transition:
+    transform 150ms var(--emil-ease),
+    background-color 180ms var(--emil-ease),
+    color 180ms var(--emil-ease),
+    border-color 180ms var(--emil-ease),
+    box-shadow 220ms var(--emil-ease);
+}
+
+.btn:active,
+.goal-tab:active,
+.filter-tab:active,
+.channel-tile:active,
+.quick-dock__btn:active {
+  transform: scale(0.97);
+}
+
+.offer-card:active {
+  transform: scale(0.985);
+}
+
+/* Hover Discipline: only elevate on true pointer devices */
+@media (hover: none) {
+  .offer-card:hover,
+  .platform-score-card:hover,
+  .review-card:hover,
+  .channel-tile:hover,
+  .btn:hover {
+    transform: none;
+  }
+
+  .offer-card:hover .offer-card__poster img,
+  .portrait-frame:hover img {
+    transform: none;
+  }
+}
+
+@media (hover: hover) {
+  .offer-card:hover,
+  .platform-score-card:hover,
+  .review-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--emil-shadow-card-hover);
+    border-color: transparent;
+  }
+}
+
+/* Goal Summary Blur-Fade Transition */
+.goal-summary {
+  transition:
+    opacity 170ms var(--emil-ease),
+    filter 170ms var(--emil-ease),
+    transform 170ms var(--emil-ease);
+}
+
+.goal-summary.is-switching {
+  opacity: 0;
+  filter: blur(3px);
+  transform: translateY(3px);
+}
+
+/* Quick Dock Polish */
+.quick-dock {
+  border-color: transparent;
+  box-shadow: var(--emil-shadow-card-hover);
+  backdrop-filter: blur(12px);
+}
+
+/* Lightbox Scale from 0.95 (never scale(0)) */
+.lightbox {
+  backdrop-filter: blur(10px);
+  transition: opacity 220ms var(--emil-ease);
+}
+
+.lightbox__img {
+  transform: scale(0.95);
+  opacity: 0;
+  transition:
+    transform 240ms var(--emil-ease),
+    opacity 200ms var(--emil-ease);
+}
+
+.lightbox.is-open .lightbox__img {
+  transform: scale(1);
+  opacity: 1;
+}
+
+/* Sonner-style Toast */
+.copy-toast {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px;
+  border-radius: 12px;
+  background-color: var(--pn-bg);
+  color: var(--pn-ink);
+  border: 1px solid var(--pn-border-strong);
+  box-shadow: var(--emil-shadow-card-hover);
+  transform: translate(-50%, 14px) scale(0.96);
+  transition:
+    opacity 220ms var(--emil-ease),
+    transform 240ms var(--emil-ease);
+}
+
+.copy-toast::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #16A34A;
+  flex-shrink: 0;
+}
+
+.copy-toast.is-shown {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+
 /* Accessibility: Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -2587,6 +2844,14 @@ html[data-theme="dark"] .composer-card {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .goal-summary.is-switching,
+  .lightbox__img,
+  .copy-toast {
+    transform: none !important;
+    filter: none !important;
+    transition: opacity 160ms ease !important;
   }
 
   .js-ready [data-reveal] {
