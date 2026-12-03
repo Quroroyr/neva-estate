@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-01T13:12:00Z",
+  "updatedAt": "2026-12-03T06:24:04.622Z",
   "agent": {
     "name": "Евгения Васильева",
     "agency": "Петербургская Недвижимость",
@@ -15,7 +15,7 @@
   "platforms": {
     "domclick": {
       "name": "Домклик",
-      "rating": 5.0,
+      "rating": 5,
       "reviewCount": 2,
       "dealsLast12Months": 15,
       "experience": "5 лет 8 мес. на Домклик",
@@ -24,7 +24,7 @@
     },
     "avito": {
       "name": "Авито",
-      "rating": 5.0,
+      "rating": 5,
       "reviewCount": 12,
       "since": "На Авито с марта 2014",
       "badge": "Данные подтверждены",
