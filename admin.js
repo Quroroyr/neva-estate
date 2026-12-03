@@ -3,7 +3,10 @@
 
   let apiEndpoint = '/api/admin';
   let siteData = null;
-  let reviewsData = null;
+  let reviewModeration = [];
+  let reviewFilter = 'pending';
+  let moderationBusy = false;
+  let moderationError = '';
   let isDirty = false;
 
   const MAX_HISTORY = 50;
@@ -27,6 +30,16 @@
   const offersGrid = document.getElementById('offersGrid');
   const processGroupsEditor = document.getElementById('processGroupsEditor');
   const reviewsGrid = document.getElementById('reviewsGrid');
+  const moderationFilters = document.getElementById('moderationFilters');
+  const moderationStatus = document.getElementById('moderationStatus');
+  const syncReviewsBtn = document.getElementById('syncReviewsBtn');
+  const articlesEditor = document.getElementById('articlesEditor');
+
+  const REVIEW_STATES = {
+    pending: { label: 'На модерации', empty: 'Нет отзывов, ожидающих решения.' },
+    published: { label: 'Опубликованы', empty: 'На сайте пока нет опубликованных отзывов.' },
+    rejected: { label: 'Скрыты', empty: 'Нет скрытых отзывов.' },
+  };
 
   const DEFAULT_PROCESS_BLOCKS = [
     {
@@ -123,10 +136,6 @@
       .join('');
   }
 
-  function cloneState(site, reviews) {
-    return JSON.stringify({ site, reviews });
-  }
-
   function updateHistoryButtons() {
     if (undoBtn) undoBtn.disabled = historyIndex <= 0;
     if (redoBtn) redoBtn.disabled = historyIndex < 0 || historyIndex >= historyStack.length - 1;
@@ -135,8 +144,8 @@
   function pushHistorySnapshot() {
     clearTimeout(historyDebounceTimer);
     historyDebounceTimer = null;
-    if (!siteData || !reviewsData) return;
-    const snap = cloneState(siteData, reviewsData);
+    if (!siteData) return;
+    const snap = JSON.stringify(siteData);
     if (historyIndex >= 0 && historyStack[historyIndex] === snap) {
       updateHistoryButtons();
       return;
@@ -163,15 +172,13 @@
     clearTimeout(historyDebounceTimer);
     historyDebounceTimer = null;
     historyIndex = nextIndex;
-    const parsed = JSON.parse(historyStack[historyIndex]);
-    siteData = parsed.site;
-    reviewsData = parsed.reviews;
+    siteData = JSON.parse(historyStack[historyIndex]);
     hydrateStaticBindings();
     renderServices();
     renderCategories();
     renderOffers();
     renderProcessSteps();
-    renderReviews();
+    renderArticles();
     updateHistoryButtons();
     markDirty();
   }
@@ -448,61 +455,82 @@
       .join('');
   }
 
-  function renderReviews() {
-    const list = reviewsData?.reviews || [];
-    const starSvg =
-      '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="m8 1.3 2 4.1 4.5.7-3.3 3.2.8 4.5L8 11.7l-4 2.1.8-4.5L1.5 6.1 6 5.4l2-4.1Z" /></svg>';
+  function renderArticles() {
+    const articles = Array.isArray(siteData.articles) ? siteData.articles.filter(Boolean) : [];
+    siteData.articles = articles;
+    articlesEditor.innerHTML = articles.length ? articles.map((article, index) => `
+      <article class="editor-article" data-article-index="${index}">
+        <label class="field">
+          <span>Заголовок</span>
+          <input type="text" data-article-field="title" value="${escapeHtml(article.title || '')}" />
+        </label>
+        <label class="field">
+          <span>Короткое описание</span>
+          <input type="text" data-article-field="summary" value="${escapeHtml(article.summary || '')}" />
+        </label>
+        <label class="field">
+          <span>Текст статьи</span>
+          <textarea rows="7" data-article-field="body">${escapeHtml(article.body || '')}</textarea>
+        </label>
+        <button type="button" class="btn btn--surface btn--sm" data-delete-article="${index}">Удалить статью</button>
+      </article>
+    `).join('') : '<p class="section-desc">Статей пока нет.</p>';
+  }
 
-    const metaEl = document.getElementById('reviewsSyncMeta');
-    if (metaEl && reviewsData?.updatedAt) {
-      const dt = new Date(reviewsData.updatedAt).toLocaleDateString('ru-RU', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-      });
-      metaEl.textContent = `Подгружаются автоматически с ваших профилей на Домклик и Авито (последнее обновление: ${dt}) — вручную редактировать их не нужно.`;
+  function renderReviews() {
+    for (const button of moderationFilters.querySelectorAll('[data-review-status]')) {
+      const status = button.dataset.reviewStatus;
+      const active = status === reviewFilter;
+      const count = reviewModeration.filter((review) => review.status === status).length;
+      button.textContent = `${REVIEW_STATES[status].label} (${count})`;
+      button.setAttribute('aria-pressed', String(active));
+      button.classList.toggle('is-active', active);
     }
 
-    reviewsGrid.innerHTML = list
-      .map((rev) => {
-        const badgeClass = rev.source === 'avito' ? 'source-badge--avito' : 'source-badge--domclick';
-        const replyHtml = rev.reply?.text
-          ? `
-            <div class="review-reply">
-              <div class="review-reply__head">
-                <span>Ответ · ${escapeHtml(rev.reply.author || 'Евгения Васильева')}</span>
-                <span style="font-weight:400; color: var(--pn-ink-muted);">${escapeHtml(rev.reply.date || '')}</span>
-              </div>
-              <p>${escapeHtml(rev.reply.text)}</p>
-            </div>
-          `
-          : '';
+    const list = reviewModeration.filter((review) => review.status === reviewFilter);
+    if (!list.length) {
+      reviewsGrid.innerHTML = moderationError
+        ? ''
+        : `<p class="section-desc">${REVIEW_STATES[reviewFilter].empty}</p>`;
+      return;
+    }
 
-        return `
+    const starSvg =
+      '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="m8 1.3 2 4.1 4.5.7-3.3 3.2.8 4.5L8 11.7l-4 2.1.8-4.5L1.5 6.1 6 5.4l2-4.1Z" /></svg>';
+    reviewsGrid.innerHTML = list.map((review) => {
+      const source = review.source === 'avito' ? 'Авито' : 'Домклик';
+      const badgeClass = review.source === 'avito' ? 'source-badge--avito' : 'source-badge--domclick';
+      const rating = Math.min(5, Math.max(0, Math.round(Number(review.rating) || 0)));
+      const sourceUrl = /^https:\/\//i.test(review.sourceUrl || '') ? review.sourceUrl : '';
+      const id = escapeHtml(review.id);
+      const publish = review.status !== 'published'
+        ? `<button type="button" class="btn btn--primary btn--sm" data-review-id="${id}" data-decision="published">Опубликовать</button>` : '';
+      const hide = review.status !== 'rejected'
+        ? `<button type="button" class="btn btn--surface btn--sm" data-review-id="${id}" data-decision="rejected">${review.status === 'published' ? 'Скрыть с сайта' : 'Отклонить'}</button>` : '';
+
+      return `
         <article class="review-card">
           <div class="review-card__top">
             <div>
-              <div class="review-card__author">${escapeHtml(rev.author || 'Клиент')}</div>
-              <div class="review-card__date">${escapeHtml(rev.date || '')}</div>
+              <div class="review-card__author">${escapeHtml(review.author || 'Клиент')}</div>
+              <div class="review-card__date">${escapeHtml(review.date || '')}</div>
             </div>
-            <span class="source-badge ${badgeClass}">${escapeHtml(rev.source === 'avito' ? 'Авито' : 'Домклик')}</span>
+            <span class="source-badge ${badgeClass}">${source}</span>
           </div>
+          <div class="review-card__stars" aria-label="Оценка ${rating} из 5">${starSvg.repeat(rating)}</div>
+          ${review.dealInfo ? `<div class="review-card__deal">${escapeHtml(review.dealInfo)}</div>` : ''}
+          <blockquote class="review-card__text">«${escapeHtml(review.text || '')}»</blockquote>
+          ${review.reply?.text ? `<div class="review-reply"><p>${escapeHtml(review.reply.text)}</p></div>` : ''}
+          ${sourceUrl ? `<a href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener noreferrer" class="review-card__link">Оригинал на ${source} ↗</a>` : ''}
+          ${moderationError ? '' : `<div class="moderation-actions">${publish}${hide}</div>`}
+        </article>`;
+    }).join('');
+  }
 
-          <div class="review-card__stars">${starSvg.repeat(5)}</div>
-
-          ${rev.dealInfo ? `<div class="review-card__deal">${escapeHtml(rev.dealInfo)}</div>` : ''}
-
-          <blockquote class="review-card__text">«${escapeHtml(rev.text || '')}»</blockquote>
-
-          ${replyHtml}
-
-          <a href="${escapeHtml(rev.sourceUrl || '#')}" target="_blank" rel="noopener noreferrer" class="review-card__link">
-            Оригинал на ${escapeHtml(rev.source === 'avito' ? 'Авито' : 'Домклик')} ↗
-          </a>
-        </article>
-      `;
-      })
-      .join('');
+  function setModerationBusy(busy) {
+    moderationBusy = busy;
+    syncReviewsBtn.disabled = busy;
+    reviewsGrid.querySelectorAll('[data-decision]').forEach((button) => { button.disabled = busy; });
   }
 
   /* --------------------------------------------------------------------------
@@ -567,6 +595,13 @@
         .filter((c) => c.label.length > 0);
     }
 
+    siteData.articles = Array.from(articlesEditor.querySelectorAll('[data-article-index]')).map((article) => ({
+      id: siteData.articles?.[Number(article.dataset.articleIndex)]?.id || `article-${Date.now()}-${article.dataset.articleIndex}`,
+      title: article.querySelector('[data-article-field="title"]').value.trim(),
+      summary: article.querySelector('[data-article-field="summary"]').value.trim(),
+      body: article.querySelector('[data-article-field="body"]').value.trim(),
+    }));
+
     // Offers
     siteData.offers = Array.from(offersGrid.querySelectorAll('[data-offer-idx]')).map((card, i) => {
       const prev = siteData.offers[i] || { id: `offer-${Date.now()}-${i}` };
@@ -581,6 +616,13 @@
 
   async function saveEverything() {
     syncAllFromPage();
+    const incompleteArticle = siteData.articles.findIndex((article) => !article.title || !article.body);
+    if (incompleteArticle !== -1) {
+      const field = siteData.articles[incompleteArticle].title ? 'body' : 'title';
+      articlesEditor.querySelector(`[data-article-index="${incompleteArticle}"] [data-article-field="${field}"]`).focus();
+      setStatus('Заполните заголовок и текст статьи или удалите её.', 'dirty');
+      return;
+    }
     saveAllBtn.disabled = true;
     setStatus('Сохраняем изменения…');
     try {
@@ -616,14 +658,14 @@
         const hp = document.getElementById('headerPhonePreview');
         if (hp) hp.textContent = e.target.textContent.trim();
       }
-      if (e.target.closest('[contenteditable="true"], input, select')) {
+      if (e.target.closest('[contenteditable="true"], input, select, textarea')) {
         markDirty();
         scheduleTextHistorySnapshot();
       }
     });
 
     editorApp.addEventListener('focusout', (e) => {
-      if (e.target.closest('[contenteditable="true"], input, select') && historyDebounceTimer) {
+      if (e.target.closest('[contenteditable="true"], input, select, textarea') && historyDebounceTimer) {
         syncAllFromPage();
         pushHistorySnapshot();
       }
@@ -634,6 +676,7 @@
       if (editorApp.classList.contains('hidden')) return;
       const mod = e.ctrlKey || e.metaKey;
       if (!mod || e.altKey) return;
+      if (e.target.closest?.('[data-article-field]') && e.code !== 'KeyS') return;
 
       if (e.code === 'KeyS') {
         e.preventDefault();
@@ -870,22 +913,79 @@
       }
     });
 
-    // Sync reviews on demand from Domclick & Avito
-    const syncReviewsBtn = document.getElementById('syncReviewsBtn');
-    syncReviewsBtn?.addEventListener('click', async () => {
-      syncReviewsBtn.disabled = true;
-      setStatus('Обновляем отзывы с Домклик и Авито…');
+    document.getElementById('addArticleBtn').addEventListener('click', () => {
+      syncAllFromPage();
+      pushHistorySnapshot();
+      siteData.articles.unshift({ id: `article-${Date.now()}`, title: '', summary: '', body: '' });
+      renderArticles();
+      pushHistorySnapshot();
+      markDirty();
+      articlesEditor.querySelector('[data-article-field="title"]').focus();
+    });
+
+    articlesEditor.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-delete-article]');
+      if (!button) return;
+      syncAllFromPage();
+      pushHistorySnapshot();
+      siteData.articles.splice(Number(button.dataset.deleteArticle), 1);
+      renderArticles();
+      pushHistorySnapshot();
+      markDirty();
+      document.getElementById('addArticleBtn').focus();
+    });
+
+    moderationFilters.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-review-status]');
+      if (!button || moderationBusy) return;
+      reviewFilter = button.dataset.reviewStatus;
+      moderationStatus.textContent = moderationError;
+      renderReviews();
+    });
+
+    syncReviewsBtn.addEventListener('click', async () => {
+      setModerationBusy(true);
+      moderationStatus.textContent = 'Проверяем Домклик и Авито…';
       try {
-        const res = await apiCall('sync-reviews', { method: 'POST' });
-        if (res.reviews) {
-          reviewsData = res.reviews;
-          renderReviews();
-        }
-        setStatus('Отзывы обновлены с Домклик и Авито', 'ok');
-      } catch (err) {
-        setStatus(`Не удалось обновить отзывы: ${err.message}`, 'dirty');
+        const result = await apiCall('sync-reviews', { method: 'POST' });
+        if (!Array.isArray(result.moderation)) throw new Error('Сервер не вернул очередь модерации.');
+        reviewModeration = result.moderation;
+        moderationError = '';
+        renderReviews();
+        const unavailable = [
+          result.domclickLive ? '' : 'Домклик',
+          result.avitoLive ? '' : 'Авито',
+        ].filter(Boolean);
+        moderationStatus.textContent = unavailable.length
+          ? `Не удалось получить отзывы: ${unavailable.join(', ')}.`
+          : 'Проверка завершена. Новые отзывы ждут решения.';
+      } catch (error) {
+        moderationStatus.textContent = error.message;
       } finally {
-        syncReviewsBtn.disabled = false;
+        setModerationBusy(false);
+      }
+    });
+
+    reviewsGrid.addEventListener('click', async (event) => {
+      const button = event.target.closest('[data-decision]');
+      if (!button || moderationBusy) return;
+      setModerationBusy(true);
+      moderationStatus.textContent = 'Сохраняем решение…';
+      try {
+        const { reviewId: id, decision } = button.dataset;
+        const result = await apiCall('moderate-review', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id, decision }),
+        });
+        reviewModeration = result.moderation;
+        renderReviews();
+        moderationFilters.querySelector('[aria-pressed="true"]').focus();
+        moderationStatus.textContent = decision === 'published' ? 'Отзыв опубликован.' : 'Отзыв скрыт.';
+      } catch (error) {
+        moderationStatus.textContent = error.message;
+      } finally {
+        setModerationBusy(false);
       }
     });
 
@@ -907,7 +1007,9 @@
   async function openEditor() {
     const loaded = await apiCall('load');
     siteData = loaded.site;
-    reviewsData = loaded.reviews;
+    reviewModeration = Array.isArray(loaded.moderation) ? loaded.moderation : [];
+    moderationError = loaded.moderationError || (Array.isArray(loaded.moderation) ? '' : 'Сервер не вернул очередь модерации.');
+    moderationStatus.textContent = moderationError;
 
     loginGate.classList.add('hidden');
     editorApp.classList.remove('hidden');
@@ -917,6 +1019,7 @@
     renderCategories();
     renderOffers();
     renderProcessSteps();
+    renderArticles();
     renderReviews();
     historyStack = [];
     historyIndex = -1;

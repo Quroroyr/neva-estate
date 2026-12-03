@@ -379,6 +379,50 @@
         position: relative;
       }
     }
+    .editor-articles {
+      display: grid;
+      gap: 16px;
+      max-width: 780px;
+    }
+
+    .editor-article {
+      display: grid;
+      gap: 12px;
+      padding: 18px;
+      border: 1px solid var(--pn-border);
+      border-radius: var(--radius-control);
+      background-color: var(--pn-bg);
+    }
+
+    .editor-article textarea {
+      width: 100%;
+      resize: vertical;
+    }
+
+    .editor-article [data-delete-article] {
+      justify-self: start;
+    }
+
+    .moderation-toolbar,
+    .moderation-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .moderation-toolbar {
+      margin-bottom: 20px;
+    }
+
+    .moderation-toolbar .filter-tabs {
+      flex-wrap: wrap;
+    }
+
+    #moderationStatus {
+      color: var(--pn-ink-secondary);
+      font-size: 14px;
+    }
   </style>
 </head>
 <body>
@@ -473,6 +517,7 @@
           <a href="#offers">Предложения</a>
           <a href="#process">Этапы</a>
           <a href="#contacts">Контакты</a>
+          <a href="#recommendations">Блог</a>
           <a href="#reviews">Отзывы</a>
         </nav>
 
@@ -685,22 +730,42 @@
         </div>
       </section>
 
-      <!-- REVIEWS SECTION (Read-only auto-synced from Domclick & Avito) -->
+      <section class="section section--surface" id="recommendations">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Блог Евгении</h2>
+              <p class="section-desc">Статьи появятся на сайте после нажатия «Сохранить на сайт».</p>
+            </div>
+            <button type="button" class="btn btn--surface" id="addArticleBtn">Добавить статью</button>
+          </div>
+          <div class="editor-articles" id="articlesEditor"></div>
+        </div>
+      </section>
+
       <section class="section" id="reviews">
         <div class="container">
           <div class="section-head">
             <div>
-              <h2 class="section-title">Отзывы клиентов с Домклик и Авито</h2>
-              <p class="section-desc" id="reviewsSyncMeta">
-                Подгружаются автоматически с ваших профилей на Домклик и Авито — вручную редактировать их не нужно.
+              <h2 class="section-title">Модерация отзывов</h2>
+              <p class="section-desc">
+                Новые отзывы с Домклик и Авито ждут вашего решения. Кнопки в карточках сразу меняют видимость отзыва на сайте.
               </p>
             </div>
 
             <button type="button" class="btn btn--surface" id="syncReviewsBtn">
-              Обновить отзывы с площадок
+              Проверить новые отзывы
             </button>
           </div>
 
+          <div class="moderation-toolbar">
+            <div class="filter-tabs" id="moderationFilters" aria-label="Статус отзывов" role="group">
+              <button type="button" class="filter-tab is-active" data-review-status="pending" aria-pressed="true">На модерации</button>
+              <button type="button" class="filter-tab" data-review-status="published" aria-pressed="false">Опубликованы</button>
+              <button type="button" class="filter-tab" data-review-status="rejected" aria-pressed="false">Скрыты</button>
+            </div>
+            <span id="moderationStatus" role="status"></span>
+          </div>
           <div class="reviews-grid" id="reviewsGrid"></div>
         </div>
       </section>

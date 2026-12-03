@@ -7,3 +7,5 @@ desktop.ini
 api/config.php
 api/.sessions/
 
+api/.review-moderation/*
+!api/.review-moderation/.htaccess

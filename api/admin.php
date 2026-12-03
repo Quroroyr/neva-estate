@@ -7,9 +7,10 @@ declare(strict_types=1);
  *  - GET  ?action=status          — проверка авторизации и статуса конфигурации
  *  - POST ?action=login           — вход по паролю (JSON { password })
  *  - POST ?action=logout          — выход
- *  - GET  ?action=load            — чтение data/site.json и data/reviews.json
+ *  - GET  ?action=load            — контент сайта и очередь отзывов
  *  - POST ?action=save-site       — сохранение data/site.json
- *  - POST ?action=save-reviews    — сохранение data/reviews.json
+ *  - POST ?action=sync-reviews    — обновление очереди отзывов
+ *  - POST ?action=moderate-review — публикация или скрытие одного отзыва
  *  - POST ?action=upload          — безопасная загрузка изображений (multipart/form-data, поле file)
  */
 
@@ -20,7 +21,7 @@ header('Cache-Control: no-store');
 $ROOT = dirname(__DIR__);
 $CONFIG_PATH = __DIR__ . '/config.php';
 $SITE_FILE = $ROOT . '/data/site.json';
-$REVIEWS_FILE = $ROOT . '/data/reviews.json';
+require_once __DIR__ . '/reviews.php';
 $UPLOAD_DIR = $ROOT . '/assets/uploads';
 
 function respond(int $code, array $payload): never {
@@ -106,8 +107,29 @@ if ($action === 'logout' && $method === 'POST') {
 if ($action === 'load') {
     requireAuth($isConfigured);
     $site = file_exists($SITE_FILE) ? json_decode((string)file_get_contents($SITE_FILE), true) : null;
-    $reviews = file_exists($REVIEWS_FILE) ? json_decode((string)file_get_contents($REVIEWS_FILE), true) : null;
-    respond(200, ['ok' => true, 'site' => $site, 'reviews' => $reviews]);
+    try {
+        $panel = getReviewPanel();
+    } catch (Throwable $e) {
+        error_log($e->getMessage());
+        try {
+            $reviews = readPublishedReviews();
+        } catch (Throwable $readError) {
+            error_log($readError->getMessage());
+            $reviews = ['reviews' => []];
+        }
+        $panel = reviewPanelResult($reviews, ['entries' => []]);
+        $panel['moderationError'] = 'Очередь отзывов временно недоступна.';
+    }
+    $payload = array_merge(['ok' => true, 'site' => $site], $panel);
+    if (!isset($panel['moderationError']) && function_exists('fastcgi_finish_request')) {
+        session_write_close();
+        echo json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        ignore_user_abort(true);
+        fastcgi_finish_request();
+        refreshReviewsInBackground();
+        exit;
+    }
+    respond(200, $payload);
 }
 
 if ($action === 'save-site' && $method === 'POST') {
@@ -124,30 +146,34 @@ if ($action === 'save-site' && $method === 'POST') {
     respond(200, ['ok' => true, 'updatedAt' => $data['updatedAt']]);
 }
 
-if ($action === 'save-reviews' && $method === 'POST') {
-    requireAuth($isConfigured);
-    $data = json_decode((string)file_get_contents('php://input'), true);
-    if (!is_array($data) || !isset($data['reviews']) || !is_array($data['reviews'])) {
-        respond(400, ['ok' => false, 'error' => 'Некорректная структура reviews.json.']);
-    }
-    $data['updatedAt'] = gmdate('c');
-    $json = json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n";
-    if (file_put_contents($REVIEWS_FILE, $json, LOCK_EX) === false) {
-        respond(500, ['ok' => false, 'error' => 'Не удалось записать data/reviews.json.']);
-    }
-    respond(200, ['ok' => true, 'updatedAt' => $data['updatedAt']]);
-}
-
 if ($action === 'sync-reviews' && $method === 'POST') {
     requireAuth($isConfigured);
-    require_once __DIR__ . '/reviews.php';
-    $result = syncReviewsFromPlatforms($REVIEWS_FILE, true);
-    respond(200, [
-        'ok' => true,
-        'reviews' => $result['data'],
-        'domclickLive' => $result['domclickLive'] ?? false,
-        'avitoLive' => $result['avitoLive'] ?? false,
-    ]);
+    session_write_close();
+    try {
+        respond(200, array_merge(['ok' => true], syncReviewsFromPlatforms(true)));
+    } catch (Throwable $e) {
+        error_log($e->getMessage());
+        respond(500, ['ok' => false, 'error' => 'Не удалось обновить очередь отзывов.']);
+    }
+}
+
+if ($action === 'moderate-review' && $method === 'POST') {
+    requireAuth($isConfigured);
+    session_write_close();
+    $body = json_decode((string)file_get_contents('php://input'), true);
+    $id = $body['id'] ?? null;
+    $decision = $body['decision'] ?? null;
+    if (!is_string($id) || !in_array($decision, ['published', 'rejected'], true)) {
+        respond(400, ['ok' => false, 'error' => 'Выберите отзыв и действие.']);
+    }
+    try {
+        $panel = moderateReview($id, $decision);
+        if ($panel === null) respond(404, ['ok' => false, 'error' => 'Отзыв не найден.']);
+        respond(200, array_merge(['ok' => true], $panel));
+    } catch (Throwable $e) {
+        error_log($e->getMessage());
+        respond(500, ['ok' => false, 'error' => 'Не удалось сохранить решение по отзыву.']);
+    }
 }
 
 if ($action === 'upload' && $method === 'POST') {

@@ -3,11 +3,9 @@ import http from 'node:http';
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
-
-const execFileAsync = promisify(execFile);
+import { getReviewPanel, moderateReview, readPublishedReviews } from './review-moderation.mjs';
+import { syncReviewsFromPlatforms } from './sync-reviews.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -19,7 +17,6 @@ const HOST = process.env.HOST || '127.0.0.1';
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || (HOST === '127.0.0.1' ? 'neva2026' : '');
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 const SITE_FILE = path.join(ROOT, 'data', 'site.json');
-const REVIEWS_FILE = path.join(ROOT, 'data', 'reviews.json');
 const UPLOAD_DIR = path.join(ROOT, 'assets', 'uploads');
 
 const sessions = new Set();
@@ -179,15 +176,23 @@ async function handleAdminApi(req, res, urlObj) {
   }
 
   if (action === 'load') {
-    const [siteRaw, reviewsRaw] = await Promise.all([
-      fs.readFile(SITE_FILE, 'utf8'),
-      fs.readFile(REVIEWS_FILE, 'utf8'),
-    ]);
-    return sendJson(res, 200, {
-      ok: true,
-      site: JSON.parse(siteRaw),
-      reviews: JSON.parse(reviewsRaw),
-    });
+    try {
+      const site = JSON.parse(await fs.readFile(SITE_FILE, 'utf8'));
+      try {
+        const panel = await getReviewPanel();
+        sendJson(res, 200, { ok: true, site, ...panel });
+        refreshReviewsInBackground();
+        return;
+      } catch (error) {
+        console.error('Ошибка чтения очереди отзывов:', error.message);
+        const reviews = await readPublishedReviews().catch(() => ({ reviews: [] }));
+        const moderation = reviews.reviews.map(review => ({ ...review, status: 'published' }));
+        return sendJson(res, 200, { ok: true, site, reviews, moderation, moderationError: 'Очередь отзывов временно недоступна.' });
+      }
+    } catch (error) {
+      console.error('Ошибка загрузки админки:', error.message);
+      return sendJson(res, 500, { ok: false, error: 'Не удалось загрузить данные админки.' });
+    }
   }
 
   if (action === 'save-site' && method === 'POST') {
@@ -201,25 +206,33 @@ async function handleAdminApi(req, res, urlObj) {
     return sendJson(res, 200, { ok: true, updatedAt: data.updatedAt });
   }
 
-  if (action === 'save-reviews' && method === 'POST') {
-    const raw = await readBodyBuffer(req, 1024 * 1024);
-    const data = JSON.parse(raw.toString('utf8'));
-    if (!data || !Array.isArray(data.reviews)) {
-      return sendJson(res, 400, { ok: false, error: 'Некорректная структура reviews.json.' });
-    }
-    data.updatedAt = new Date().toISOString();
-    await fs.writeFile(REVIEWS_FILE, JSON.stringify(data, null, 2) + '\n', 'utf8');
-    return sendJson(res, 200, { ok: true, updatedAt: data.updatedAt });
-  }
-
   if (action === 'sync-reviews' && method === 'POST') {
     try {
-      await execFileAsync(process.execPath, [path.join(ROOT, 'scripts', 'sync-reviews.mjs')], { timeout: 15000 });
-    } catch {
-      // Если площадки временно недоступны — отдаём сохранённый кэш
+      return sendJson(res, 200, { ok: true, ...(await syncReviewsFromPlatforms(true)) });
+    } catch (error) {
+      console.error('Ошибка обновления очереди отзывов:', error.message);
+      return sendJson(res, 500, { ok: false, error: 'Не удалось обновить очередь отзывов.' });
     }
-    const reviewsRaw = await fs.readFile(REVIEWS_FILE, 'utf8');
-    return sendJson(res, 200, { ok: true, reviews: JSON.parse(reviewsRaw) });
+  }
+
+  if (action === 'moderate-review' && method === 'POST') {
+    let body;
+    try {
+      body = JSON.parse((await readBodyBuffer(req, 32 * 1024)).toString('utf8'));
+    } catch {
+      return sendJson(res, 400, { ok: false, error: 'Некорректный JSON.' });
+    }
+    if (typeof body?.id !== 'string' || !['published', 'rejected'].includes(body.decision)) {
+      return sendJson(res, 400, { ok: false, error: 'Выберите отзыв и действие.' });
+    }
+    try {
+      const panel = await moderateReview(body.id, body.decision);
+      if (!panel) return sendJson(res, 404, { ok: false, error: 'Отзыв не найден.' });
+      return sendJson(res, 200, { ok: true, ...panel });
+    } catch (error) {
+      console.error('Ошибка сохранения решения по отзыву:', error.message);
+      return sendJson(res, 500, { ok: false, error: 'Не удалось сохранить решение по отзыву.' });
+    }
   }
 
   if (action === 'upload' && method === 'POST') {
@@ -254,6 +267,12 @@ async function handleAdminApi(req, res, urlObj) {
   return sendJson(res, 404, { ok: false, error: 'Неизвестное действие API.' });
 }
 
+function refreshReviewsInBackground() {
+  syncReviewsFromPlatforms().catch(error => {
+    console.error('Ошибка фонового обновления отзывов:', error.message);
+  });
+}
+
 const server = http.createServer(async (req, res) => {
   try {
     const urlObj = new URL(req.url || '/', `http://${HOST}:${PORT}`);
@@ -264,28 +283,19 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    if (reqPath === '/api/reviews.php') {
-      const reviewsRaw = await fs.readFile(REVIEWS_FILE, 'utf8');
-      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-cache' });
-      res.end(reviewsRaw);
-      return;
-    }
-
-    // Блокируем прямой доступ к конфигурациям PHP
-    if (reqPath.startsWith('/api/') && reqPath.endsWith('.php')) {
-      res.writeHead(403);
-      res.end('Forbidden');
-      return;
+    if (reqPath === '/api/reviews.php' || reqPath === '/data/reviews.json') {
+      if (reqPath === '/api/reviews.php' && req.method === 'GET') refreshReviewsInBackground();
+      return sendJson(res, 200, await readPublishedReviews());
     }
 
     const cleanRel = reqPath === '/' ? 'index.html' : reqPath.replace(/^\/+/, '');
-    const fullPath = path.resolve(ROOT, cleanRel);
-
-    if (!fullPath.startsWith(ROOT)) {
-      res.writeHead(403);
-      res.end('Forbidden');
+    if (!['index.html', 'admin.html', 'app.js', 'admin.js', 'styles.css', 'data/site.json'].includes(cleanRel)
+        && !/^assets\/(?:[^/.][^/]*\/)*[^/.][^/]*\.(?:jpg|jpeg|png|webp|svg|ico)$/i.test(cleanRel)) {
+      res.writeHead(404);
+      res.end('Not found');
       return;
     }
+    const fullPath = path.resolve(ROOT, cleanRel);
 
     const data = await fs.readFile(fullPath);
     const ext = path.extname(fullPath).toLowerCase();

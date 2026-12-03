@@ -1,24 +1,9 @@
 <?php
 declare(strict_types=1);
 
-/**
- * Автоматическая подгрузка отзывов с Домклик и Авито на PHP-хостинге.
- * - Отдаёт актуальный JSON для блока отзывов на сайте.
- * - Автоматически обновляет data/reviews.json раз в 6 часов (без CORS-ограничений браузера).
- * - Если площадка временно недоступна или ограничивает запросы, сохраняет последний рабочий кэш.
- */
+require_once __DIR__ . '/review-moderation.php';
 
-function syncReviewsFromPlatforms(string $reviewsFile, bool $force = false): array {
-    $existing = file_exists($reviewsFile)
-        ? (json_decode((string)file_get_contents($reviewsFile), true) ?: [])
-        : [];
-
-    $ttlSeconds = 6 * 3600;
-    $lastUpdated = isset($existing['updatedAt']) ? strtotime((string)$existing['updatedAt']) : 0;
-    if (!$force && $lastUpdated > 0 && (time() - $lastUpdated) < $ttlSeconds) {
-        return ['data' => $existing, 'refreshed' => false];
-    }
-
+function fetchPlatformReviews(array $existing): array {
     $agentId = '17272184';
     $avitoHash = 'f4e15c75b1a8ec0bf5187af35655e05f';
     if (!empty($existing['agent']['domclickUrl']) && preg_match('#/agent/(\d+)#', (string)$existing['agent']['domclickUrl'], $m)) {
@@ -32,7 +17,7 @@ function syncReviewsFromPlatforms(string $reviewsFile, bool $force = false): arr
         $ctx = stream_context_create([
             'http' => [
                 'method' => 'GET',
-                'timeout' => 8,
+                'timeout' => 4,
                 'header' => implode("\r\n", [
                     'User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
                     'Accept: application/json, text/plain, */*',
@@ -46,25 +31,29 @@ function syncReviewsFromPlatforms(string $reviewsFile, bool $force = false): arr
         return is_array($decoded) ? $decoded : null;
     };
 
-    $freshDomclick = [];
+    $freshDomclick = null;
     foreach ([
         "https://agencies-api.domclick.ru/api/v1/agents/{$agentId}/reviews?limit=20&offset=0",
         "https://agencies.domclick.ru/api/v1/agents/{$agentId}/reviews?limit=20&offset=0",
     ] as $dcUrl) {
         $json = $httpGetJson($dcUrl);
         $items = $json['result']['items'] ?? $json['items'] ?? $json['reviews'] ?? null;
-        if (is_array($items) && count($items) > 0) {
-            foreach ($items as $idx => $item) {
+        if (is_array($items)) {
+            $freshDomclick = [];
+            foreach ($items as $item) {
+                if (!is_array($item)) continue;
                 $text = trim((string)($item['text'] ?? $item['comment'] ?? ''));
                 if ($text === '') continue;
+                $author = (string)($item['author_name'] ?? $item['author'] ?? 'Клиент СберБанка');
+                $date = (string)($item['created_at_formatted'] ?? $item['date'] ?? '');
                 $replyText = trim((string)($item['reply']['text'] ?? ''));
                 $freshDomclick[] = [
-                    'id' => 'domclick-' . ($item['id'] ?? $idx),
+                    'id' => !empty($item['id']) ? 'domclick-' . $item['id'] : fallbackReviewId('domclick', $author, $date, $text),
                     'source' => 'domclick',
                     'sourceLabel' => 'Домклик',
-                    'author' => (string)($item['author_name'] ?? $item['author'] ?? 'Клиент СберБанка'),
+                    'author' => $author,
                     'rating' => (int)($item['rating'] ?? 5),
-                    'date' => (string)($item['created_at_formatted'] ?? $item['date'] ?? ''),
+                    'date' => $date,
                     'dealInfo' => !empty($item['deal_date'])
                         ? 'Подтверждённая сделка от ' . $item['deal_date']
                         : 'Подтверждённая сделка СберБанка',
@@ -81,11 +70,13 @@ function syncReviewsFromPlatforms(string $reviewsFile, bool $force = false): arr
         }
     }
 
-    $freshAvito = [];
+    $freshAvito = null;
     $avitoJson = $httpGetJson("https://www.avito.ru/web/1/user/ratings/reviews?userHash={$avitoHash}&limit=20&offset=0");
     $entries = $avitoJson['entries'] ?? null;
-    if (is_array($entries) && count($entries) > 0) {
-        foreach ($entries as $idx => $entry) {
+    if (is_array($entries)) {
+        $freshAvito = [];
+        foreach ($entries as $entry) {
+            if (!is_array($entry)) continue;
             if (($entry['type'] ?? '') !== 'rating' || empty($entry['value']) || !is_array($entry['value'])) continue;
             $v = $entry['value'];
             $parts = [];
@@ -98,14 +89,16 @@ function syncReviewsFromPlatforms(string $reviewsFile, bool $force = false): arr
             if (!preg_match('/квартир|комнат|недвижим|риелтор|риэлтор|сделк|ипотек|дом|жк|новостро/ui', $text . ' ' . $itemTitle)) {
                 continue;
             }
+            $author = (string)($v['title'] ?? 'Клиент Авито');
+            $date = (string)($v['rated'] ?? '');
             $ansText = trim((string)($v['answer']['text'] ?? ''));
             $freshAvito[] = [
-                'id' => 'avito-' . ($v['id'] ?? $idx),
+                'id' => !empty($v['id']) ? 'avito-' . $v['id'] : fallbackReviewId('avito', $author, $date, $text),
                 'source' => 'avito',
                 'sourceLabel' => 'Авито',
-                'author' => (string)($v['title'] ?? 'Клиент Авито'),
+                'author' => $author,
                 'rating' => (int)($v['score'] ?? 5),
-                'date' => (string)($v['rated'] ?? ''),
+                'date' => $date,
                 'dealInfo' => $itemTitle !== '' ? trim((string)($v['stageTitle'] ?? 'Сделка') . ' · ' . $itemTitle) : 'Сделка на Авито',
                 'text' => $text,
                 'reply' => $ansText !== '' ? [
@@ -118,37 +111,37 @@ function syncReviewsFromPlatforms(string $reviewsFile, bool $force = false): arr
         }
     }
 
-    $prevReviews = is_array($existing['reviews'] ?? null) ? $existing['reviews'] : [];
-    $prevDomclick = array_values(array_filter($prevReviews, static fn($r) => ($r['source'] ?? '') === 'domclick'));
-    $prevAvito = array_values(array_filter($prevReviews, static fn($r) => ($r['source'] ?? '') === 'avito'));
-
-    $merged = array_merge(
-        count($freshDomclick) > 0 ? $freshDomclick : $prevDomclick,
-        count($freshAvito) > 0 ? $freshAvito : $prevAvito
-    );
-
-    $existing['updatedAt'] = gmdate('c');
-    $existing['reviews'] = $merged;
-
-    @file_put_contents(
-        $reviewsFile,
-        json_encode($existing, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n",
-        LOCK_EX
-    );
-
-    return [
-        'data' => $existing,
-        'refreshed' => true,
-        'domclickLive' => count($freshDomclick) > 0,
-        'avitoLive' => count($freshAvito) > 0,
-    ];
+    return [$freshDomclick, $freshAvito];
 }
 
-if (basename((string)($_SERVER['SCRIPT_FILENAME'] ?? '')) === basename(__FILE__)) {
+function syncReviewsFromPlatforms(bool $force = false): array {
+    return refreshReviewQueue('fetchPlatformReviews', $force);
+}
+
+function refreshReviewsInBackground(): void {
+    try {
+        syncReviewsFromPlatforms();
+    } catch (Throwable $e) {
+        error_log($e->getMessage());
+    }
+}
+
+if (realpath((string)($_SERVER['SCRIPT_FILENAME'] ?? '')) === __FILE__) {
     header('Content-Type: application/json; charset=utf-8');
     header('X-Content-Type-Options: nosniff');
-    header('Cache-Control: public, max-age=300');
-    $reviewsFile = dirname(__DIR__) . '/data/reviews.json';
-    $res = syncReviewsFromPlatforms($reviewsFile, false);
-    echo json_encode($res['data'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    header('Cache-Control: no-store');
+    try {
+        echo json_encode(readPublishedReviews(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+    } catch (Throwable $e) {
+        error_log($e->getMessage());
+        http_response_code(503);
+        echo '{"ok":false}';
+        exit;
+    }
+
+    if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
+        ignore_user_abort(true);
+        if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
+        refreshReviewsInBackground();
+    }
 }

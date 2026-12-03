@@ -2,9 +2,7 @@
   'use strict';
 
   /**
-   * Центральный конфиг контактов и источников отзывов.
-   * Если понадобится поменять username Telegram или подключить серверный proxy-endpoint
-   * для live-подгрузки отзывов с Домклик/Авито — достаточно обновить поля здесь.
+   * Контакты по умолчанию и пути к опубликованным данным.
    */
   const SITE_CONFIG = {
     phoneDisplay: '+7 992 124-90-22',
@@ -13,84 +11,6 @@
     whatsappBase: 'https://wa.me/79921249022',
     siteDataUrl: 'data/site.json',
     reviewsFeedUrl: 'data/reviews.json',
-    // Опционально: URL вашего serverless-прокси, возвращающего JSON в формате data/reviews.json
-    liveReviewsApiUrl: '',
-  };
-
-  /**
-   * Встроенный актуальный срез реальных отзывов с Домклик и Авито:
-   * используется как мгновенный fallback, если страницу открыли напрямую через file://
-   * (где браузеры блокируют fetch локального JSON).
-   */
-  const FALLBACK_REVIEWS_DATA = {
-    updatedAt: '2026-12-01T13:12:00Z',
-    platforms: {
-      domclick: {
-        name: 'Домклик',
-        rating: 5.0,
-        reviewCount: 2,
-        dealsLast12Months: 15,
-        badge: 'Отзывы клиентов СберБанка',
-        url: 'https://agencies.domclick.ru/agent/17272184/reviews',
-      },
-      avito: {
-        name: 'Авито',
-        rating: 5.0,
-        reviewCount: 12,
-        badge: 'Данные подтверждены',
-        url: 'https://www.avito.ru/brands/f4e15c75b1a8ec0bf5187af35655e05f',
-      },
-    },
-    reviews: [
-      {
-        id: 'domclick-2026-06-02',
-        source: 'domclick',
-        sourceLabel: 'Домклик',
-        author: 'Ирина В.',
-        rating: 5,
-        date: '2 июня 2026',
-        dealInfo: 'Подтверждённая сделка от 27 мая 2026',
-        text: 'Супер профессионал! Благодарю за помощь! Спасла сделку!',
-        reply: {
-          author: 'Евгения Васильева',
-          date: '5 июня 2026',
-          text: 'Спасибо за отзыв, Ирина!',
-        },
-        sourceUrl: 'https://agencies.domclick.ru/agent/17272184/reviews',
-      },
-      {
-        id: 'domclick-2025-09-26',
-        source: 'domclick',
-        sourceLabel: 'Домклик',
-        author: 'Викторя О.',
-        rating: 5,
-        date: '26 сентября 2025',
-        dealInfo: 'Подтверждённая сделка от 23 сентября 2025',
-        text: 'От всей души хочу поблагодарить риелтора Евгению Васильевну за профессионализм, качественную работу, за душевное отношение и отзывчивость, за выдержку, оперативность, полное сопровождение сделки. Большое спасибо Вам за душевность, искреннее участие и понимание.',
-        reply: {
-          author: 'Евгения Васильева',
-          date: '19 октября 2025',
-          text: 'Благодарю, Викторя, за такой тёплый отзыв! Рада быть причастной к такому радостному для вашей семьи событию. Обнимаю вас!',
-        },
-        sourceUrl: 'https://agencies.domclick.ru/agent/17272184/reviews',
-      },
-      {
-        id: 'avito-realty-svetlana',
-        source: 'avito',
-        sourceLabel: 'Авито',
-        author: 'Светлана',
-        rating: 5,
-        date: '27 января',
-        dealInfo: 'Недвижимость приобретена · Сделка на вторичном рынке',
-        text: 'Прекрасный риэлтор, высший профессионал. Рекомендую всем. Благодарю за прекрасную сделку.',
-        reply: {
-          author: 'Евгения Васильева',
-          date: '27 января',
-          text: 'Светлана, благодарю за отзыв! И мне очень приятно было сотрудничать с супер профессионалом.',
-        },
-        sourceUrl: 'https://www.avito.ru/brands/f4e15c75b1a8ec0bf5187af35655e05f',
-      },
-    ],
   };
 
   const GOAL_SCENARIOS = {
@@ -301,6 +221,7 @@
       // Active header nav item
       let currentId = '';
       for (const sec of sections) {
+        if (sec.hidden) continue;
         const top = sec.getBoundingClientRect().top;
         if (top <= 140) currentId = sec.id;
       }
@@ -613,6 +534,7 @@
   function formatSyncDate(iso) {
     try {
       const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return '';
       return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
     } catch {
       return '';
@@ -629,9 +551,7 @@
     if (!grid) return;
 
     let payload = null;
-    let loadedMode = 'feed';
-
-    const sourcesToTry = [SITE_CONFIG.liveReviewsApiUrl, 'api/reviews.php', SITE_CONFIG.reviewsFeedUrl].filter(Boolean);
+    const sourcesToTry = ['api/reviews.php', SITE_CONFIG.reviewsFeedUrl];
 
     for (const url of sourcesToTry) {
       try {
@@ -639,9 +559,8 @@
         const ct = res.headers.get('content-type') || '';
         if (!res.ok || !ct.includes('application/json')) continue;
         const data = await res.json();
-        if (data && Array.isArray(data.reviews) && data.reviews.length > 0) {
+        if (Array.isArray(data?.reviews)) {
           payload = data;
-          loadedMode = url === SITE_CONFIG.liveReviewsApiUrl || url === 'api/reviews.php' ? 'live' : 'feed';
           break;
         }
       } catch {
@@ -650,8 +569,10 @@
     }
 
     if (!payload) {
-      payload = FALLBACK_REVIEWS_DATA;
-      loadedMode = 'embedded';
+      grid.replaceChildren();
+      if (filterWrap) filterWrap.hidden = true;
+      if (statusEl) statusEl.textContent = 'Отзывы пока недоступны.';
+      return;
     }
 
     if (dcScore && payload.platforms?.domclick?.rating) {
@@ -663,10 +584,7 @@
 
     if (statusEl) {
       const dateStr = formatSyncDate(payload.updatedAt);
-      const label =
-        loadedMode === 'live'
-          ? 'Синхронизировано в реальном времени с Домклик и Авито'
-          : `Подгружено из ленты Домклик и Авито${dateStr ? ` · обновлено ${dateStr}` : ''}`;
+      const label = `Опубликованные отзывы${dateStr ? ` · обновлено ${dateStr}` : ''}`;
       statusEl.innerHTML = `<span class="sync-dot" aria-hidden="true"></span><span>${escapeHtml(label)}</span>`;
     }
 
@@ -756,6 +674,41 @@
   /* --------------------------------------------------------------------------
      6. Dynamic Site Content Hydration (data/site.json — editable via /admin.html)
      -------------------------------------------------------------------------- */
+  function renderRecommendations(articles) {
+    if (!Array.isArray(articles)) return;
+    const entries = articles.filter((article) =>
+      typeof article?.title === 'string' && article.title.trim() &&
+      typeof article.body === 'string' && article.body.trim()
+    );
+    if (!entries.length) return;
+
+    const list = document.getElementById('recommendationsList');
+    list.innerHTML = entries.map((article) => `
+      <details class="recommendation"${article.id ? ` id="${escapeHtml(article.id)}"` : ''}>
+        <summary>
+          <span>
+            <span class="recommendation__title">${escapeHtml(article.title)}</span>
+            ${article.summary ? `<span class="recommendation__summary">${escapeHtml(article.summary)}</span>` : ''}
+          </span>
+        </summary>
+        <div class="recommendation__body">${escapeHtml(article.body)}</div>
+        ${article.id ? `<a class="recommendation__link" href="#${encodeURIComponent(article.id)}">Ссылка на статью</a>` : ''}
+      </details>
+    `).join('');
+
+    document.getElementById('recommendations').hidden = false;
+    document.querySelectorAll('[data-recommendations-link]').forEach((link) => { link.hidden = false; });
+
+    const openLinkedArticle = () => {
+      const article = document.getElementById(location.hash.slice(1));
+      if (!article || !list.contains(article)) return;
+      article.open = true;
+      article.scrollIntoView();
+    };
+    openLinkedArticle();
+    window.addEventListener('hashchange', openLinkedArticle);
+  }
+
   async function initSiteDataHydration() {
     try {
       const res = await fetch(SITE_CONFIG.siteDataUrl, { cache: 'no-cache' });
@@ -763,6 +716,7 @@
       const data = await res.json();
       if (!data) return;
 
+      renderRecommendations(data.articles);
       const p = data.profile;
       if (p) {
         if (p.phoneDisplay) SITE_CONFIG.phoneDisplay = p.phoneDisplay;
@@ -775,9 +729,13 @@
           portraitImg.src = p.portrait;
         }
 
-        const heroTitle = document.querySelector('.hero-title');
-        if (heroTitle && p.heroTitlePrefix && p.heroTitleMain && p.heroTitleAccent) {
-          heroTitle.innerHTML = `${escapeHtml(p.heroTitlePrefix)}<br />${escapeHtml(p.heroTitleMain)} <span class="hero-title__accent">${escapeHtml(p.heroTitleAccent)}</span>`;
+        const heroName = document.getElementById('heroTitleName');
+        const heroDetail = document.getElementById('heroTitleDetail');
+        if (heroName && heroDetail && p.heroTitlePrefix && p.heroTitleMain && p.heroTitleAccent) {
+          const prefix = p.heroTitlePrefix;
+          const name = prefix.replace(/\s+[—–-]\s*$/u, '');
+          heroName.textContent = name;
+          heroDetail.innerHTML = `${escapeHtml(prefix.slice(name.length))}<br />${escapeHtml(p.heroTitleMain)} <span class="hero-title__accent">${escapeHtml(p.heroTitleAccent)}</span>`;
         }
 
         const heroLead = document.querySelector('.hero-lead');
@@ -989,9 +947,12 @@
         }
       }
 
-      if (Array.isArray(data.offers) && data.offers.length > 0) {
+      if (Array.isArray(data.offers)) {
         const grid = document.getElementById('offersGrid');
-        if (grid) {
+        if (grid && !data.offers.length) {
+          grid.innerHTML = '<p>Пока нет актуальных предложений.</p>';
+          document.getElementById('offerFilters').hidden = true;
+        } else if (grid) {
           const activeFilterBtn = document.querySelector('#offerFilters .filter-tab.is-active');
           const activeRegion = activeFilterBtn?.dataset.filter || 'all';
 

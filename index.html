@@ -57,6 +57,7 @@
         <a href="#services">Услуги</a>
         <a href="#offers">Предложения</a>
         <a href="#process">Этапы сделки</a>
+        <a href="#recommendations" data-recommendations-link hidden>Блог</a>
         <a href="#contacts">Контакты</a>
         <a href="#reviews">Отзывы</a>
       </nav>
@@ -115,6 +116,7 @@
         <a href="#offers">Актуальные предложения</a>
         <a href="#process">Этапы сделки</a>
         <a href="#contacts">Контакты</a>
+        <a href="#recommendations" data-recommendations-link hidden>Блог</a>
         <a href="#reviews">Отзывы с Домклик и Авито</a>
       </nav>
       <div class="mobile-drawer__actions">
@@ -129,10 +131,18 @@
     <section class="hero">
       <div class="container hero-grid">
         <div class="hero-copy">
-          <h1 class="hero-title" data-reveal>
-            Евгения Васильева —<br />
-            недвижимость <span class="hero-title__accent">в Санкт-Петербурге</span>
-          </h1>
+          <div class="hero-intro">
+            <h1 class="hero-title" data-reveal>
+              <span id="heroTitleName">Евгения Васильева</span><span class="hero-title__detail" id="heroTitleDetail"> —<br />
+                недвижимость <span class="hero-title__accent">в Санкт-Петербурге</span></span>
+            </h1>
+            <p class="hero-mobile-role">Риелтор и ипотечный брокер</p>
+          </div>
+
+          <div class="hero-mobile-actions">
+            <a href="https://t.me/+79921249022" target="_blank" rel="noopener noreferrer" class="btn btn--primary">Написать Евгении</a>
+            <a href="tel:+79921249022" class="btn btn--white">Позвонить</a>
+          </div>
 
           <p class="hero-lead" data-reveal style="--reveal-delay: 80ms">
             Риелтор и сертифицированный ипотечный брокер агентства «Петербургская Недвижимость».
@@ -657,6 +667,15 @@
       </div>
     </section>
 
+    <section class="section section--surface" id="recommendations" hidden>
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title">Блог Евгении</h2>
+        </div>
+        <div class="recommendations-list" id="recommendationsList"></div>
+      </div>
+    </section>
+
     <!-- Full-Bleed Brand-Red Contacts & Consultation Block (Signature pn.ru red section) -->
     <section class="contact-band" id="contacts">
       <div class="container contact-grid">
@@ -884,7 +903,7 @@
 
           <div class="sync-status" id="reviewsSyncStatus" aria-live="polite">
             <span class="sync-dot" aria-hidden="true"></span>
-            <span>Загрузка отзывов с Домклик и Авито…</span>
+            <span>Загружаем опубликованные отзывы…</span>
           </div>
         </div>
 
@@ -927,6 +946,7 @@
               <li><a href="#services">Услуги</a></li>
               <li><a href="#offers">Предложения</a></li>
               <li><a href="#process">Этапы сделки</a></li>
+              <li><a href="#recommendations" data-recommendations-link hidden>Блог</a></li>
               <li><a href="#reviews">Отзывы</a></li>
             </ul>
           </div>
